@@ -1,4 +1,4 @@
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { LogOut, Sprout, Building2, ShieldCheck, LockKeyhole, ArrowRight } from "lucide-react";
 import { useState } from "react";
@@ -91,6 +91,11 @@ function Dashboard() {
             </p>
             <h1 className="section-title mt-3">{content.title}</h1>
             <p className="section-copy mt-4">{content.copy}</p>
+            {role === "admin" && (
+              <Button className="mt-6" asChild>
+                <Link to="/admin/verification">Open verification queue</Link>
+              </Button>
+            )}
           </div>
           <div className="border-t border-border py-8 flex items-start gap-4">
             <LockKeyhole size={22} className="text-primary" />

@@ -151,11 +151,73 @@ export type Database = {
           },
         ]
       }
+      worker_verifications: {
+        Row: {
+          created_at: string
+          internal_notes: string | null
+          organization_name: string
+          submitted_at: string | null
+          updated_at: string
+          verification_method: string
+          verification_status: string
+          verified_at: string | null
+          verified_by: string | null
+          worker_id: string
+        }
+        Insert: {
+          created_at?: string
+          internal_notes?: string | null
+          organization_name?: string
+          submitted_at?: string | null
+          updated_at?: string
+          verification_method?: string
+          verification_status?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          worker_id: string
+        }
+        Update: {
+          created_at?: string
+          internal_notes?: string | null
+          organization_name?: string
+          submitted_at?: string | null
+          updated_at?: string
+          verification_method?: string
+          verification_status?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_verifications_verified_by_fkey"
+            columns: ["verified_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "worker_verifications_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: true
+            referencedRelation: "worker_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      employer_worker_badge: {
+        Args: { _worker_id: string }
+        Returns: {
+          display_name: string
+          verified: boolean
+          verified_by_organization: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -163,6 +225,20 @@ export type Database = {
         }
         Returns: boolean
       }
+      my_verification: {
+        Args: never
+        Returns: {
+          organization_name: string
+          submitted_at: string
+          verification_status: string
+          verified_at: string
+        }[]
+      }
+      review_verification: {
+        Args: { _note: string; _status: string; _worker_id: string }
+        Returns: undefined
+      }
+      submit_verification: { Args: never; Returns: undefined }
     }
     Enums: {
       app_role: "worker" | "employer" | "admin"

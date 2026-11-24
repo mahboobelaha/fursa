@@ -13,11 +13,12 @@ export function employerDisplayName(p: { first_name: string; professional_displa
 }
 
 export type StageStatus = "completed" | "next" | "not-started" | "locked";
-export function journeyStages(p: { onboarding_completed: boolean }) {
+export function journeyStages(p: { onboarding_completed: boolean }, verification = "not_submitted") {
+  const verified = verification === "verified";
   return [
     { key: "profile", label: "Profile", status: (p.onboarding_completed ? "completed" : "next") as StageStatus },
-    { key: "verify", label: "Verify", status: (p.onboarding_completed ? "next" : "locked") as StageStatus },
-    { key: "train", label: "Train", status: "not-started" as StageStatus },
+    { key: "verify", label: "Verify", status: (verified ? "completed" : p.onboarding_completed ? "next" : "locked") as StageStatus },
+    { key: "train", label: "Train", status: (verified ? "next" : "not-started") as StageStatus },
     { key: "assess", label: "Assess", status: "locked" as StageStatus },
     { key: "certify", label: "Certify", status: "locked" as StageStatus },
     { key: "work", label: "Work", status: "locked" as StageStatus },

@@ -19,9 +19,11 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedWorkerRouteImport } from './routes/_authenticated/worker'
+import { Route as AuthenticatedAdminVerificationRouteImport } from './routes/_authenticated/admin.verification'
 import { Route as AuthenticatedWorkerIndexRouteImport } from './routes/_authenticated/worker.index'
 import { Route as AuthenticatedWorkerSectionRouteImport } from './routes/_authenticated/worker.$section'
 import { Route as AuthenticatedWorkerProfileRouteImport } from './routes/_authenticated/worker.profile'
+import { Route as AuthenticatedWorkerVerificationRouteImport } from './routes/_authenticated/worker.verification'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -72,6 +74,12 @@ const AuthenticatedWorkerRoute = AuthenticatedWorkerRouteImport.update({
   path: '/worker',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminVerificationRoute =
+  AuthenticatedAdminVerificationRouteImport.update({
+    id: '/admin/verification',
+    path: '/admin/verification',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedWorkerIndexRoute =
   AuthenticatedWorkerIndexRouteImport.update({
     id: '/',
@@ -90,6 +98,12 @@ const AuthenticatedWorkerProfileRoute =
     path: '/profile',
     getParentRoute: () => AuthenticatedWorkerRoute,
   } as any)
+const AuthenticatedWorkerVerificationRoute =
+  AuthenticatedWorkerVerificationRouteImport.update({
+    id: '/verification',
+    path: '/verification',
+    getParentRoute: () => AuthenticatedWorkerRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -101,8 +115,10 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/worker': typeof AuthenticatedWorkerRouteWithChildren
+  '/admin/verification': typeof AuthenticatedAdminVerificationRoute
   '/worker/$section': typeof AuthenticatedWorkerSectionRoute
   '/worker/profile': typeof AuthenticatedWorkerProfileRoute
+  '/worker/verification': typeof AuthenticatedWorkerVerificationRoute
   '/worker/': typeof AuthenticatedWorkerIndexRoute
 }
 export interface FileRoutesByTo {
@@ -114,8 +130,10 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/admin/verification': typeof AuthenticatedAdminVerificationRoute
   '/worker/$section': typeof AuthenticatedWorkerSectionRoute
   '/worker/profile': typeof AuthenticatedWorkerProfileRoute
+  '/worker/verification': typeof AuthenticatedWorkerVerificationRoute
   '/worker': typeof AuthenticatedWorkerIndexRoute
 }
 export interface FileRoutesById {
@@ -130,8 +148,10 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/worker': typeof AuthenticatedWorkerRouteWithChildren
+  '/_authenticated/admin/verification': typeof AuthenticatedAdminVerificationRoute
   '/_authenticated/worker/$section': typeof AuthenticatedWorkerSectionRoute
   '/_authenticated/worker/profile': typeof AuthenticatedWorkerProfileRoute
+  '/_authenticated/worker/verification': typeof AuthenticatedWorkerVerificationRoute
   '/_authenticated/worker/': typeof AuthenticatedWorkerIndexRoute
 }
 export interface FileRouteTypes {
@@ -146,8 +166,10 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/onboarding'
     | '/worker'
+    | '/admin/verification'
     | '/worker/$section'
     | '/worker/profile'
+    | '/worker/verification'
     | '/worker/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -159,8 +181,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/dashboard'
     | '/onboarding'
+    | '/admin/verification'
     | '/worker/$section'
     | '/worker/profile'
+    | '/worker/verification'
     | '/worker'
   id:
     | '__root__'
@@ -174,8 +198,10 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/onboarding'
     | '/_authenticated/worker'
+    | '/_authenticated/admin/verification'
     | '/_authenticated/worker/$section'
     | '/_authenticated/worker/profile'
+    | '/_authenticated/worker/verification'
     | '/_authenticated/worker/'
   fileRoutesById: FileRoutesById
 }
@@ -261,6 +287,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkerRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/verification': {
+      id: '/_authenticated/admin/verification'
+      path: '/admin/verification'
+      fullPath: '/admin/verification'
+      preLoaderRoute: typeof AuthenticatedAdminVerificationRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/worker/': {
       id: '/_authenticated/worker/'
       path: '/'
@@ -282,18 +315,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkerProfileRouteImport
       parentRoute: typeof AuthenticatedWorkerRoute
     }
+    '/_authenticated/worker/verification': {
+      id: '/_authenticated/worker/verification'
+      path: '/verification'
+      fullPath: '/worker/verification'
+      preLoaderRoute: typeof AuthenticatedWorkerVerificationRouteImport
+      parentRoute: typeof AuthenticatedWorkerRoute
+    }
   }
 }
 
 interface AuthenticatedWorkerRouteChildren {
   AuthenticatedWorkerSectionRoute: typeof AuthenticatedWorkerSectionRoute
   AuthenticatedWorkerProfileRoute: typeof AuthenticatedWorkerProfileRoute
+  AuthenticatedWorkerVerificationRoute: typeof AuthenticatedWorkerVerificationRoute
   AuthenticatedWorkerIndexRoute: typeof AuthenticatedWorkerIndexRoute
 }
 
 const AuthenticatedWorkerRouteChildren: AuthenticatedWorkerRouteChildren = {
   AuthenticatedWorkerSectionRoute: AuthenticatedWorkerSectionRoute,
   AuthenticatedWorkerProfileRoute: AuthenticatedWorkerProfileRoute,
+  AuthenticatedWorkerVerificationRoute: AuthenticatedWorkerVerificationRoute,
   AuthenticatedWorkerIndexRoute: AuthenticatedWorkerIndexRoute,
 }
 
@@ -304,12 +346,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedWorkerRoute: typeof AuthenticatedWorkerRouteWithChildren
+  AuthenticatedAdminVerificationRoute: typeof AuthenticatedAdminVerificationRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedWorkerRoute: AuthenticatedWorkerRouteWithChildren,
+  AuthenticatedAdminVerificationRoute: AuthenticatedAdminVerificationRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

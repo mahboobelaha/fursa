@@ -4,11 +4,13 @@ import { Check, Lock, ArrowRight, Award, BriefcaseBusiness, ShieldCheck, Sparkle
 import { workerProfileQuery } from "@/lib/worker-query";
 import { journeyStages } from "@/lib/worker-options";
 import { pageHead } from "@/lib/metadata";
+import { myVerificationQuery, STATUS_TEXT } from "@/lib/verification-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_authenticated/worker/")({
   head: () => pageHead("Worker home", "Your Fursa journey from verification to paid digital work."),
+  loader: ({ context }) => context.queryClient.ensureQueryData(myVerificationQuery),
   component: WorkerHome,
 });
 
@@ -17,11 +19,15 @@ const STATUS_LABEL = { completed: "Completed", next: "Next step", "not-started":
 function WorkerHome() {
   const { data: p } = useSuspenseQuery(workerProfileQuery);
   if (!p) return null;
-  const stages = journeyStages(p);
+  const { data: v } = useSuspenseQuery(myVerificationQuery);
+  const verified = v.status === "verified";
+  const stages = journeyStages(p, v.status);
   const cards = [
     { icon: UserRound, title: "Profile", status: "completed", body: "Your private profile is complete." },
-    { icon: ShieldCheck, title: "Verification", status: "next", body: "Get verified by a trusted Fursa partner.", action: <Button size="sm" onClick={() => alert("Verification with a trusted partner is coming soon.")}>Start Verification</Button> },
-    { icon: GraduationCap, title: "Training", status: "not-started", body: "AI Evaluation Specialist — learn the skills needed to evaluate and improve AI systems.", action: <Button size="sm" variant="outline" asChild><Link to="/worker/$section" params={{ section: "pathway" }}>View Pathway</Link></Button> },
+    verified
+      ? { icon: ShieldCheck, title: "Verification", status: "completed", label: "Verified ✓", body: `Verified by ${v.organization}.` }
+      : { icon: ShieldCheck, title: "Verification", status: "next", label: v.status === "not_submitted" ? undefined : STATUS_TEXT[v.status], body: v.status === "pending" ? `${v.organization} is reviewing your profile.` : "Get verified by a trusted Fursa partner.", action: <Button size="sm" asChild><Link to="/worker/verification">{v.status === "not_submitted" ? "Start Verification" : "View Verification"}</Link></Button> },
+    { icon: GraduationCap, title: "Training", status: verified ? "next" : "not-started", body: "AI Evaluation Specialist — learn the skills needed to evaluate and improve AI systems.", action: <Button size="sm" variant="outline" asChild><Link to="/worker/$section" params={{ section: "pathway" }}>View Pathway</Link></Button> },
     { icon: ClipboardCheck, title: "Assessment", status: "locked", body: "Complete the required training to unlock your assessment." },
     { icon: Award, title: "Credential", status: "locked", body: "Earn a verified Fursa credential after demonstrating your skills." },
     { icon: BriefcaseBusiness, title: "Work", status: "locked", body: "Qualified workers can access paid opportunities matching their verified skills." },
@@ -52,7 +58,7 @@ function WorkerHome() {
               <Badge variant={c.status === "next" ? "default" : "secondary"} className="gap-1">
                 {c.status === "completed" && <Check size={12} />}
                 {c.status === "locked" && <Lock size={12} />}
-                {STATUS_LABEL[c.status]}
+                {("label" in c && c.label) || STATUS_LABEL[c.status as keyof typeof STATUS_LABEL]}
               </Badge>
             </div>
             <c.icon className="text-primary mt-4" size={24} strokeWidth={1.5} />

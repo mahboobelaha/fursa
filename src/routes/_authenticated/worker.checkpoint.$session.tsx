@@ -31,16 +31,25 @@ function Checkpoint() {
         <p className="text-3xl font-semibold">Qualification Score: {c.score}%</p>
         <p className="section-copy">{c.passed
           ? "You demonstrated competency against Fursa's gold-standard tasks and earned Fursa Certified — AI Evaluation Specialist."
-          : `The passing score is ${PASS_THRESHOLD}%. Review the explanations below, return to practice, and retake the qualification when ready — you will get a different set where possible.`}</p>
-        <ol className="space-y-3">
-          {c.review.map((r, i) => (
-            <li key={r.id} className="rounded-lg border border-border p-4 text-sm">
-              <div className="flex justify-between gap-3"><span className="font-medium">Task {i + 1}{r.correct ? " · Correct" : " · Reference differs"}</span><span>{r.score}%</span></div>
-              <p className="mt-1 text-muted-foreground">{r.prompt}</p>
-              <p className="mt-2">{r.explanation}</p>
-            </li>
-          ))}
-        </ol>
+          : `The passing score is ${PASS_THRESHOLD}%. Focus on the skill areas below, return to practice, and retake the qualification when ready — you will get a different set where possible.`}</p>
+        <section className="space-y-3">
+          <h2 className="font-semibold text-lg">Skill areas</h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {c.skills.map((sk) => (
+              <li key={sk.label} className="rounded-lg border border-border p-4 text-sm">
+                <div className="flex justify-between gap-3"><span className="font-medium">{sk.label}</span><span>{sk.pct === null ? "Not assessed" : `${sk.pct}%`}</span></div>
+                {sk.pct !== null && <div className="mt-2 h-1.5 rounded-full bg-secondary"><div className="h-1.5 rounded-full bg-primary" style={{ width: `${sk.pct}%` }} /></div>}
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="space-y-2">
+          <h2 className="font-semibold text-lg">Recommended practice</h2>
+          {c.recommendations.length
+            ? <ul className="list-disc pl-5 text-sm space-y-1">{c.recommendations.map((r) => <li key={r}>{r}</li>)}</ul>
+            : <p className="text-sm text-muted-foreground">Strong across all skill areas. Keep your skills sharp with occasional practice.</p>}
+          <p className="text-xs text-muted-foreground">Individual qualification answers are kept confidential so the qualification stays fair for retakes.</p>
+        </section>
         <Button asChild><Link to="/worker/practice">Back to practice</Link></Button>
       </div>
     );

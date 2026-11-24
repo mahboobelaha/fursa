@@ -25,3 +25,17 @@ describe("evaluation scoring", () => {
     expect(averageScore([100, 70, 80, 90, 60])).toBe(80);
   });
 });
+
+import { qualificationFeedback, pickQualificationTasks } from "@/lib/evaluation-scoring";
+describe("qualification privacy rules", () => {
+  it("feedback contains only skill areas and recommendations", () => {
+    const fb = qualificationFeedback([{ expected: ["accuracy", "reasoning"], picked: ["accuracy"] }]);
+    expect(Object.keys(fb).sort()).toEqual(["recommendations", "skills"]);
+    expect(fb.recommendations.some((r) => r.includes("Reasoning"))).toBe(true);
+    expect(fb.recommendations.some((r) => r.includes("Accuracy"))).toBe(false);
+  });
+  it("retakes prefer unseen tasks", () => {
+    const ids = pickQualificationTasks(["a", "b", "c", "d"], new Set(["a", "b"]), 2);
+    expect(ids.sort()).toEqual(["c", "d"]);
+  });
+});

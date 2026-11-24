@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { averageScore, PASS_THRESHOLD, scoreEvaluation, skillScores, unflip, MIN_EXPLANATION, type Preference } from "./evaluation-scoring";
+import { averageScore, PASS_THRESHOLD, scoreEvaluation, skillScores, qualificationFeedback, pickQualificationTasks, unflip, MIN_EXPLANATION, type Preference } from "./evaluation-scoring";
 
 const PUBLIC_COLS = "id, slug, title, context_passage, mode, task_type, difficulty, rubric_dimensions, instructions, user_prompt, response_a, response_b, position";
 const CHECKPOINT_SIZE = 5;
@@ -106,9 +106,7 @@ export const startCheckpoint = createServerFn({ method: "POST" })
     const { data: pool } = await db.from("practice_tasks").select("id").eq("mode", "checkpoint").eq("active", true).eq("review_status", "approved");
     const { data: seen } = await db.from("checkpoint_responses").select("task_id").eq("worker_id", context.userId);
     const seenSet = new Set((seen ?? []).map((s) => s.task_id));
-    const shuffled = [...(pool ?? [])].sort(() => Math.random() - 0.5);
-    const ordered = [...shuffled.filter((p) => !seenSet.has(p.id)), ...shuffled.filter((p) => seenSet.has(p.id))];
-    const ids = ordered.slice(0, CHECKPOINT_SIZE).map((p) => p.id);
+    const ids = pickQualificationTasks((pool ?? []).map((p) => p.id), seenSet, CHECKPOINT_SIZE);
     const { data: s, error } = await db.from("checkpoint_sessions").insert({ worker_id: context.userId, task_ids: ids }).select("id").single();
     if (error || !s) throw new Error("Unable to start the checkpoint.");
     return { sessionId: s.id };
@@ -123,18 +121,12 @@ export const getCheckpoint = createServerFn({ method: "GET" })
     const { data: s } = await sb.from("checkpoint_sessions").select("*").eq("id", data.sessionId).eq("worker_id", context.userId).maybeSingle();
     if (!s) return null;
     if (s.status === "completed") {
-      const { data: resp } = await sb.from("checkpoint_responses").select("task_id, correct, score").eq("session_id", s.id);
+      // Qualification results stay high-level: no per-task correctness, reference answers or explanations.
       const db = await admin();
-      const { data: tasks } = await db.from("practice_tasks").select("id, user_prompt, practice_task_reference_answers(expected_preference, expert_explanation)").in("id", s.task_ids);
-      return {
-        status: "completed" as const, score: s.score ?? 0, passed: !!s.passed, total: s.task_ids.length,
-        review: s.task_ids.map((id: string) => {
-          const t = (tasks ?? []).find((x) => x.id === id);
-          const r = (resp ?? []).find((x) => x.task_id === id);
-          const ref = Array.isArray(t?.practice_task_reference_answers) ? t?.practice_task_reference_answers[0] : t?.practice_task_reference_answers;
-          return { id, prompt: t?.user_prompt ?? "", correct: !!r?.correct, score: r?.score ?? 0, explanation: ref?.expert_explanation ?? "" };
-        }),
-      };
+      const { data: resp } = await db.from("checkpoint_responses").select("task_id, selected_dimensions").eq("session_id", s.id).eq("worker_id", context.userId);
+      const { data: refs } = await db.from("practice_task_reference_answers").select("task_id, expected_issues").in("task_id", s.task_ids);
+      const fb = qualificationFeedback((resp ?? []).map((r) => ({ picked: r.selected_dimensions, expected: (refs ?? []).find((x) => x.task_id === r.task_id)?.expected_issues ?? [] })));
+      return { status: "completed" as const, score: s.score ?? 0, passed: !!s.passed, total: s.task_ids.length, skills: fb.skills, recommendations: fb.recommendations };
     }
     const db = await admin();
     const { data: answered } = await db.from("checkpoint_responses").select("task_id").eq("session_id", s.id);

@@ -56,3 +56,17 @@ export function skillScores(items: { expected: string[]; picked: string[] }[]) {
     return { label, pct: total ? Math.round((hit / total) * 100) : null };
   });
 }
+
+/** Qualification feedback: high-level skill areas and practice recommendations only — never per-task answers. */
+export function qualificationFeedback(items: { expected: string[]; picked: string[] }[]) {
+  const skills = skillScores(items);
+  const weak = skills.filter((s) => s.pct !== null && s.pct < PASS_THRESHOLD).sort((a, b) => (a.pct ?? 0) - (b.pct ?? 0));
+  const recommendations = weak.slice(0, 3).map((s) => `Practise ${s.label}: review the related lessons and practice tasks before retaking.`);
+  return { skills, recommendations };
+}
+
+/** Choose qualification tasks: unseen first, each group shuffled, so retakes differ where the pool allows. */
+export function pickQualificationTasks(pool: string[], seen: Set<string>, size: number, rand: () => number = Math.random) {
+  const shuffle = (a: string[]) => { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [x[i], x[j]] = [x[j]!, x[i]!]; } return x; };
+  return [...shuffle(pool.filter((p) => !seen.has(p))), ...shuffle(pool.filter((p) => seen.has(p)))].slice(0, size);
+}

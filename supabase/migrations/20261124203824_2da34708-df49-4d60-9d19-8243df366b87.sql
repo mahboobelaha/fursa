@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Workers read own released checkpoint responses" ON public.checkpoint_responses;

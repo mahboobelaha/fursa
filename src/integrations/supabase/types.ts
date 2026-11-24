@@ -35,6 +35,218 @@ export type Database = {
         }
         Relationships: []
       }
+      training_lessons: {
+        Row: {
+          content: Json
+          created_at: string
+          id: string
+          module_id: string
+          position: number
+          slug: string
+          summary: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          content?: Json
+          created_at?: string
+          id?: string
+          module_id: string
+          position: number
+          slug: string
+          summary?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          content?: Json
+          created_at?: string
+          id?: string
+          module_id?: string
+          position?: number
+          slug?: string
+          summary?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_lessons_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "training_modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      training_modules: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          is_available: boolean
+          pathway_id: string
+          position: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          id?: string
+          is_available?: boolean
+          pathway_id: string
+          position: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          is_available?: boolean
+          pathway_id?: string
+          position?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_modules_pathway_id_fkey"
+            columns: ["pathway_id"]
+            isOneToOne: false
+            referencedRelation: "training_pathways"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      training_pathways: {
+        Row: {
+          created_at: string
+          credential_title: string
+          description: string
+          estimated_duration: string
+          id: string
+          prepares_for: string[]
+          slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          credential_title?: string
+          description?: string
+          estimated_duration?: string
+          id?: string
+          prepares_for?: string[]
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          credential_title?: string
+          description?: string
+          estimated_duration?: string
+          id?: string
+          prepares_for?: string[]
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      training_practice_answers: {
+        Row: {
+          correct_feedback: string
+          created_at: string
+          expected_choice: string
+          expected_reasons: string[]
+          incorrect_feedback: string
+          missed_issue: string
+          task_id: string
+          updated_at: string
+        }
+        Insert: {
+          correct_feedback: string
+          created_at?: string
+          expected_choice: string
+          expected_reasons?: string[]
+          incorrect_feedback: string
+          missed_issue?: string
+          task_id: string
+          updated_at?: string
+        }
+        Update: {
+          correct_feedback?: string
+          created_at?: string
+          expected_choice?: string
+          expected_reasons?: string[]
+          incorrect_feedback?: string
+          missed_issue?: string
+          task_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_practice_answers_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: true
+            referencedRelation: "training_practice_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      training_practice_tasks: {
+        Row: {
+          choice_options: Json
+          created_at: string
+          id: string
+          instructions: string
+          lesson_id: string
+          reason_options: Json
+          response_a: string
+          response_b: string
+          slug: string
+          updated_at: string
+          user_prompt: string
+        }
+        Insert: {
+          choice_options?: Json
+          created_at?: string
+          id?: string
+          instructions?: string
+          lesson_id: string
+          reason_options?: Json
+          response_a: string
+          response_b: string
+          slug: string
+          updated_at?: string
+          user_prompt: string
+        }
+        Update: {
+          choice_options?: Json
+          created_at?: string
+          id?: string
+          instructions?: string
+          lesson_id?: string
+          reason_options?: Json
+          response_a?: string
+          response_b?: string
+          slug?: string
+          updated_at?: string
+          user_prompt?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "training_practice_tasks_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "training_lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -58,6 +270,96 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      worker_lesson_progress: {
+        Row: {
+          completed_at: string
+          created_at: string
+          lesson_id: string
+          updated_at: string
+          worker_id: string
+        }
+        Insert: {
+          completed_at?: string
+          created_at?: string
+          lesson_id: string
+          updated_at?: string
+          worker_id: string
+        }
+        Update: {
+          completed_at?: string
+          created_at?: string
+          lesson_id?: string
+          updated_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_lesson_progress_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "training_lessons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "worker_lesson_progress_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "worker_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      worker_practice_attempts: {
+        Row: {
+          choice: string
+          choice_correct: boolean
+          created_at: string
+          explanation: string
+          id: string
+          reasons: string[]
+          task_id: string
+          updated_at: string
+          worker_id: string
+        }
+        Insert: {
+          choice: string
+          choice_correct: boolean
+          created_at?: string
+          explanation?: string
+          id?: string
+          reasons?: string[]
+          task_id: string
+          updated_at?: string
+          worker_id: string
+        }
+        Update: {
+          choice?: string
+          choice_correct?: boolean
+          created_at?: string
+          explanation?: string
+          id?: string
+          reasons?: string[]
+          task_id?: string
+          updated_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_practice_attempts_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "training_practice_tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "worker_practice_attempts_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "worker_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       worker_profiles: {
         Row: {
@@ -237,6 +539,21 @@ export type Database = {
       review_verification: {
         Args: { _note: string; _status: string; _worker_id: string }
         Returns: undefined
+      }
+      submit_practice_attempt: {
+        Args: {
+          _choice: string
+          _explanation: string
+          _reasons: string[]
+          _task_id: string
+        }
+        Returns: {
+          choice_correct: boolean
+          expected_choice: string
+          expected_reasons: string[]
+          feedback: string
+          missed_issue: string
+        }[]
       }
       submit_verification: { Args: never; Returns: undefined }
     }

@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { LogOut, Sprout, Building2, ShieldCheck, LockKeyhole, ArrowRight } from "lucide-react";
 import { useState } from "react";
@@ -13,7 +13,10 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       "Your dashboard",
       "Your private Fursa workspace for the next chapter of your professional future.",
     ),
-  loader: ({ context }) => context.queryClient.ensureQueryData(accountQuery),
+  loader: async ({ context }) => {
+    const account = await context.queryClient.ensureQueryData(accountQuery);
+    if (account.role === "worker") throw redirect({ to: "/worker" });
+  },
   component: Dashboard,
 });
 

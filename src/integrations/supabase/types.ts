@@ -59,6 +59,98 @@ export type Database = {
         }
         Relationships: []
       }
+      worker_profiles: {
+        Row: {
+          certifications: string | null
+          city_region: string | null
+          country: string
+          created_at: string
+          education_level: string
+          experience_areas: string[]
+          experience_description: string | null
+          field_of_study: string
+          first_name: string
+          graduation_status: string
+          has_computer: boolean
+          has_internet: boolean
+          has_smartphone: boolean
+          last_name: string
+          onboarding_completed: boolean
+          other_languages: string[]
+          preferred_language: string
+          professional_display_name: string | null
+          school: string | null
+          skills: string[]
+          timezone: string
+          updated_at: string
+          user_id: string
+          weekly_hours: string
+          work_interests: string[]
+        }
+        Insert: {
+          certifications?: string | null
+          city_region?: string | null
+          country?: string
+          created_at?: string
+          education_level?: string
+          experience_areas?: string[]
+          experience_description?: string | null
+          field_of_study?: string
+          first_name?: string
+          graduation_status?: string
+          has_computer?: boolean
+          has_internet?: boolean
+          has_smartphone?: boolean
+          last_name?: string
+          onboarding_completed?: boolean
+          other_languages?: string[]
+          preferred_language?: string
+          professional_display_name?: string | null
+          school?: string | null
+          skills?: string[]
+          timezone?: string
+          updated_at?: string
+          user_id: string
+          weekly_hours?: string
+          work_interests?: string[]
+        }
+        Update: {
+          certifications?: string | null
+          city_region?: string | null
+          country?: string
+          created_at?: string
+          education_level?: string
+          experience_areas?: string[]
+          experience_description?: string | null
+          field_of_study?: string
+          first_name?: string
+          graduation_status?: string
+          has_computer?: boolean
+          has_internet?: boolean
+          has_smartphone?: boolean
+          last_name?: string
+          onboarding_completed?: boolean
+          other_languages?: string[]
+          preferred_language?: string
+          professional_display_name?: string | null
+          school?: string | null
+          skills?: string[]
+          timezone?: string
+          updated_at?: string
+          user_id?: string
+          weekly_hours?: string
+          work_interests?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_profiles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

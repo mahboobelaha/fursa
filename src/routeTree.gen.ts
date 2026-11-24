@@ -17,6 +17,11 @@ import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as PathwaysRouteImport } from './routes/pathways'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedWorkerRouteImport } from './routes/_authenticated/worker'
+import { Route as AuthenticatedWorkerIndexRouteImport } from './routes/_authenticated/worker.index'
+import { Route as AuthenticatedWorkerSectionRouteImport } from './routes/_authenticated/worker.$section'
+import { Route as AuthenticatedWorkerProfileRouteImport } from './routes/_authenticated/worker.profile'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -57,6 +62,34 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedWorkerRoute = AuthenticatedWorkerRouteImport.update({
+  id: '/worker',
+  path: '/worker',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedWorkerIndexRoute =
+  AuthenticatedWorkerIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedWorkerRoute,
+  } as any)
+const AuthenticatedWorkerSectionRoute =
+  AuthenticatedWorkerSectionRouteImport.update({
+    id: '/$section',
+    path: '/$section',
+    getParentRoute: () => AuthenticatedWorkerRoute,
+  } as any)
+const AuthenticatedWorkerProfileRoute =
+  AuthenticatedWorkerProfileRouteImport.update({
+    id: '/profile',
+    path: '/profile',
+    getParentRoute: () => AuthenticatedWorkerRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -66,6 +99,11 @@ export interface FileRoutesByFullPath {
   '/pathways': typeof PathwaysRoute
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/worker': typeof AuthenticatedWorkerRouteWithChildren
+  '/worker/$section': typeof AuthenticatedWorkerSectionRoute
+  '/worker/profile': typeof AuthenticatedWorkerProfileRoute
+  '/worker/': typeof AuthenticatedWorkerIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -75,6 +113,10 @@ export interface FileRoutesByTo {
   '/pathways': typeof PathwaysRoute
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/worker/$section': typeof AuthenticatedWorkerSectionRoute
+  '/worker/profile': typeof AuthenticatedWorkerProfileRoute
+  '/worker': typeof AuthenticatedWorkerIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -86,6 +128,11 @@ export interface FileRoutesById {
   '/pathways': typeof PathwaysRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/_authenticated/worker': typeof AuthenticatedWorkerRouteWithChildren
+  '/_authenticated/worker/$section': typeof AuthenticatedWorkerSectionRoute
+  '/_authenticated/worker/profile': typeof AuthenticatedWorkerProfileRoute
+  '/_authenticated/worker/': typeof AuthenticatedWorkerIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -97,6 +144,11 @@ export interface FileRouteTypes {
     | '/pathways'
     | '/reset-password'
     | '/dashboard'
+    | '/onboarding'
+    | '/worker'
+    | '/worker/$section'
+    | '/worker/profile'
+    | '/worker/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -106,6 +158,10 @@ export interface FileRouteTypes {
     | '/pathways'
     | '/reset-password'
     | '/dashboard'
+    | '/onboarding'
+    | '/worker/$section'
+    | '/worker/profile'
+    | '/worker'
   id:
     | '__root__'
     | '/'
@@ -116,6 +172,11 @@ export interface FileRouteTypes {
     | '/pathways'
     | '/reset-password'
     | '/_authenticated/dashboard'
+    | '/_authenticated/onboarding'
+    | '/_authenticated/worker'
+    | '/_authenticated/worker/$section'
+    | '/_authenticated/worker/profile'
+    | '/_authenticated/worker/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -186,15 +247,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/onboarding': {
+      id: '/_authenticated/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/worker': {
+      id: '/_authenticated/worker'
+      path: '/worker'
+      fullPath: '/worker'
+      preLoaderRoute: typeof AuthenticatedWorkerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/worker/': {
+      id: '/_authenticated/worker/'
+      path: '/'
+      fullPath: '/worker/'
+      preLoaderRoute: typeof AuthenticatedWorkerIndexRouteImport
+      parentRoute: typeof AuthenticatedWorkerRoute
+    }
+    '/_authenticated/worker/$section': {
+      id: '/_authenticated/worker/$section'
+      path: '/$section'
+      fullPath: '/worker/$section'
+      preLoaderRoute: typeof AuthenticatedWorkerSectionRouteImport
+      parentRoute: typeof AuthenticatedWorkerRoute
+    }
+    '/_authenticated/worker/profile': {
+      id: '/_authenticated/worker/profile'
+      path: '/profile'
+      fullPath: '/worker/profile'
+      preLoaderRoute: typeof AuthenticatedWorkerProfileRouteImport
+      parentRoute: typeof AuthenticatedWorkerRoute
+    }
   }
 }
 
+interface AuthenticatedWorkerRouteChildren {
+  AuthenticatedWorkerSectionRoute: typeof AuthenticatedWorkerSectionRoute
+  AuthenticatedWorkerProfileRoute: typeof AuthenticatedWorkerProfileRoute
+  AuthenticatedWorkerIndexRoute: typeof AuthenticatedWorkerIndexRoute
+}
+
+const AuthenticatedWorkerRouteChildren: AuthenticatedWorkerRouteChildren = {
+  AuthenticatedWorkerSectionRoute: AuthenticatedWorkerSectionRoute,
+  AuthenticatedWorkerProfileRoute: AuthenticatedWorkerProfileRoute,
+  AuthenticatedWorkerIndexRoute: AuthenticatedWorkerIndexRoute,
+}
+
+const AuthenticatedWorkerRouteWithChildren =
+  AuthenticatedWorkerRoute._addFileChildren(AuthenticatedWorkerRouteChildren)
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
+  AuthenticatedWorkerRoute: typeof AuthenticatedWorkerRouteWithChildren
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
+  AuthenticatedWorkerRoute: AuthenticatedWorkerRouteWithChildren,
 }
 
 const AuthenticatedRouteRouteWithChildren =

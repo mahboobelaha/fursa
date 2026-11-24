@@ -95,6 +95,7 @@ function Dashboard() {
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button asChild><Link to="/admin/verification">Open verification queue</Link></Button>
                 <Button variant="outline" asChild><Link to="/admin/training">Training performance</Link></Button>
+                <Button variant="outline" asChild><Link to="/admin/work">Project submissions</Link></Button>
               </div>
             )}
           </div>

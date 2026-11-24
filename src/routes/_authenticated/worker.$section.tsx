@@ -4,9 +4,6 @@ import { pageHead } from "@/lib/metadata";
 
 const SECTIONS: Record<string, { title: string; body: string }> = {
   pathway: { title: "My Pathway", body: "Your recommended pathway — starting with AI Evaluation Specialist — will map each step from verification to paid work." },
-  credentials: { title: "Credentials", body: "Verified Fursa credentials you earn by passing assessments will be collected here." },
-  opportunities: { title: "Opportunities", body: "Paid remote opportunities matched to your verified skills will appear here once you're certified." },
-  work: { title: "My Work", body: "Tasks and projects you're working on will be organized here." },
   earnings: { title: "Earnings", body: "Your earnings from completed work will be shown here. Current balance: 0 sats." },
 };
 

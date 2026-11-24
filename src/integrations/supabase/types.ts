@@ -131,6 +131,63 @@ export type Database = {
           },
         ]
       }
+      opportunities: {
+        Row: {
+          created_at: string
+          description: string
+          estimated_time: string
+          evaluation_criteria: string[]
+          id: string
+          payment_sats: number
+          required_credential_slug: string | null
+          required_language: string | null
+          required_region: string | null
+          required_skills: string[]
+          requires_verification: boolean
+          slug: string
+          status: string
+          task_count: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          estimated_time: string
+          evaluation_criteria?: string[]
+          id?: string
+          payment_sats: number
+          required_credential_slug?: string | null
+          required_language?: string | null
+          required_region?: string | null
+          required_skills?: string[]
+          requires_verification?: boolean
+          slug: string
+          status?: string
+          task_count: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          estimated_time?: string
+          evaluation_criteria?: string[]
+          id?: string
+          payment_sats?: number
+          required_credential_slug?: string | null
+          required_language?: string | null
+          required_region?: string | null
+          required_skills?: string[]
+          requires_verification?: boolean
+          slug?: string
+          status?: string
+          task_count?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       practice_task_reference_answers: {
         Row: {
           acceptable_alternatives: string[]
@@ -235,6 +292,65 @@ export type Database = {
         }
         Relationships: []
       }
+      production_tasks: {
+        Row: {
+          active: boolean
+          context_passage: string | null
+          created_at: string
+          difficulty: string
+          id: string
+          instructions: string
+          opportunity_id: string
+          position: number
+          response_a: string
+          response_b: string
+          rubric_dimensions: string[]
+          title: string
+          updated_at: string
+          user_prompt: string
+        }
+        Insert: {
+          active?: boolean
+          context_passage?: string | null
+          created_at?: string
+          difficulty?: string
+          id?: string
+          instructions: string
+          opportunity_id: string
+          position: number
+          response_a: string
+          response_b: string
+          rubric_dimensions?: string[]
+          title: string
+          updated_at?: string
+          user_prompt: string
+        }
+        Update: {
+          active?: boolean
+          context_passage?: string | null
+          created_at?: string
+          difficulty?: string
+          id?: string
+          instructions?: string
+          opportunity_id?: string
+          position?: number
+          response_a?: string
+          response_b?: string
+          rubric_dimensions?: string[]
+          title?: string
+          updated_at?: string
+          user_prompt?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "production_tasks_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -255,6 +371,121 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      project_assignments: {
+        Row: {
+          accepted_at: string
+          approved_at: string | null
+          created_at: string
+          id: string
+          opportunity_id: string
+          paid_at: string | null
+          status: string
+          submitted_at: string | null
+          updated_at: string
+          worker_id: string
+        }
+        Insert: {
+          accepted_at?: string
+          approved_at?: string | null
+          created_at?: string
+          id?: string
+          opportunity_id: string
+          paid_at?: string | null
+          status?: string
+          submitted_at?: string | null
+          updated_at?: string
+          worker_id: string
+        }
+        Update: {
+          accepted_at?: string
+          approved_at?: string | null
+          created_at?: string
+          id?: string
+          opportunity_id?: string
+          paid_at?: string | null
+          status?: string
+          submitted_at?: string | null
+          updated_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_assignments_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_assignments_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "worker_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      project_task_responses: {
+        Row: {
+          assignment_id: string
+          created_at: string
+          id: string
+          selected_dimensions: string[]
+          selected_preference: string
+          submitted_at: string
+          task_id: string
+          updated_at: string
+          worker_id: string
+          written_reason: string
+        }
+        Insert: {
+          assignment_id: string
+          created_at?: string
+          id?: string
+          selected_dimensions?: string[]
+          selected_preference: string
+          submitted_at?: string
+          task_id: string
+          updated_at?: string
+          worker_id: string
+          written_reason: string
+        }
+        Update: {
+          assignment_id?: string
+          created_at?: string
+          id?: string
+          selected_dimensions?: string[]
+          selected_preference?: string
+          submitted_at?: string
+          task_id?: string
+          updated_at?: string
+          worker_id?: string
+          written_reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_task_responses_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "project_assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_task_responses_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "production_tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_task_responses_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "worker_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       training_lessons: {
         Row: {

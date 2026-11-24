@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_authenticated/worker/practice/")({
-  head: () => pageHead("Evaluation practice", "Practice professional AI evaluation and take the Module 1 calibration checkpoint."),
+  head: () => pageHead("Evaluation practice", "Practice professional AI evaluation and take the final qualification."),
   loader: ({ context }) => context.queryClient.ensureQueryData(practiceOverviewQuery),
   component: PracticePage,
 });
@@ -46,7 +46,7 @@ function PracticePage() {
           ))}
           <div className="border-t border-border pt-3 flex justify-between"><span className="text-muted-foreground">Practice tasks completed</span><span className="font-medium">{data.attemptsCount}</span></div>
           <div className="flex justify-between"><span className="text-muted-foreground">Average quality</span><span className="font-medium">{data.attemptsCount ? `${data.averageQuality}%` : "—"}</span></div>
-          <div className="flex justify-between"><span className="text-muted-foreground">Calibration score</span><span className="font-medium">{data.latestCheckpoint ? `${data.latestCheckpoint.score}%` : "—"}</span></div>
+          <div className="flex justify-between"><span className="text-muted-foreground">Qualification score</span><span className="font-medium">{data.latestCheckpoint ? `${data.latestCheckpoint.score}%` : "—"}</span></div>
           <p className="text-xs text-muted-foreground">Private to you and Fursa. Employers never see your training mistakes.</p>
         </aside>
       </header>
@@ -70,17 +70,17 @@ function PracticePage() {
       <section className="rounded-lg border border-border p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="font-semibold text-lg">Module 1 Calibration Checkpoint</h2>
-            <p className="section-copy text-sm mt-1">5 unseen tasks. No feedback until the end, no retries during the checkpoint. Passing score: {PASS_THRESHOLD}%. This is a module checkpoint, not the final Fursa certification.</p>
+            <h2 className="font-semibold text-lg">Final Qualification</h2>
+            <p className="section-copy text-sm mt-1">5 unseen tasks, randomised order, no feedback or retries until the end. Pass at {PASS_THRESHOLD}% to earn Fursa Certified — AI Evaluation Specialist. Completing lessons alone does not issue the credential.</p>
           </div>
-          {data.passed ? <Badge>Passed ✓</Badge> : !data.checkpointUnlocked && <Badge variant="secondary" className="gap-1"><Lock size={12} />Locked</Badge>}
+          {data.credential ? <Badge>{data.credential.title} ✓</Badge> : data.passed ? <Badge>Passed ✓</Badge> : !data.checkpointUnlocked && <Badge variant="secondary" className="gap-1"><Lock size={12} />Locked</Badge>}
         </div>
-        {data.latestCheckpoint && <p className="mt-3 text-sm">Latest calibration score: <strong>{data.latestCheckpoint.score}%</strong> {data.latestCheckpoint.passed ? "· Passed" : "· More practice recommended"}</p>}
+        {data.latestCheckpoint && <p className="mt-3 text-sm">Latest qualification score: <strong>{data.latestCheckpoint.score}%</strong> {data.latestCheckpoint.passed ? "· Passed" : "· More practice required"}</p>}
         <div className="mt-4">
           {data.inProgressSession
-            ? <Button asChild><Link to="/worker/checkpoint/$session" params={{ session: data.inProgressSession }}>Resume checkpoint <ArrowRight /></Link></Button>
+            ? <Button asChild><Link to="/worker/checkpoint/$session" params={{ session: data.inProgressSession }}>Resume qualification <ArrowRight /></Link></Button>
             : data.checkpointUnlocked
-              ? <Button onClick={begin} disabled={busy}>{busy ? "Preparing…" : data.latestCheckpoint ? "Retake checkpoint" : "Begin checkpoint"}</Button>
+              ? <Button onClick={begin} disabled={busy}>{busy ? "Preparing…" : data.latestCheckpoint ? "Retake qualification" : "Begin qualification"}</Button>
               : <p className="text-sm text-muted-foreground">Complete all {data.total} practice tasks to unlock.</p>}
           {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
         </div>

@@ -172,6 +172,7 @@ export type Database = {
       practice_tasks: {
         Row: {
           active: boolean
+          context_passage: string | null
           created_at: string
           difficulty: string
           id: string
@@ -181,15 +182,18 @@ export type Database = {
           position: number
           response_a: string
           response_b: string
+          review_status: string
           rubric_dimensions: string[]
           slug: string
           source_type: string
           task_type: string
+          title: string
           updated_at: string
           user_prompt: string
         }
         Insert: {
           active?: boolean
+          context_passage?: string | null
           created_at?: string
           difficulty: string
           id?: string
@@ -199,15 +203,18 @@ export type Database = {
           position?: number
           response_a: string
           response_b: string
+          review_status?: string
           rubric_dimensions?: string[]
           slug: string
           source_type?: string
           task_type: string
+          title?: string
           updated_at?: string
           user_prompt: string
         }
         Update: {
           active?: boolean
+          context_passage?: string | null
           created_at?: string
           difficulty?: string
           id?: string
@@ -217,10 +224,12 @@ export type Database = {
           position?: number
           response_a?: string
           response_b?: string
+          review_status?: string
           rubric_dimensions?: string[]
           slug?: string
           source_type?: string
           task_type?: string
+          title?: string
           updated_at?: string
           user_prompt?: string
         }
@@ -482,6 +491,57 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      worker_credentials: {
+        Row: {
+          created_at: string
+          credential_slug: string
+          id: string
+          issued_at: string
+          score: number
+          session_id: string | null
+          title: string
+          updated_at: string
+          worker_id: string
+        }
+        Insert: {
+          created_at?: string
+          credential_slug: string
+          id?: string
+          issued_at?: string
+          score: number
+          session_id?: string | null
+          title: string
+          updated_at?: string
+          worker_id: string
+        }
+        Update: {
+          created_at?: string
+          credential_slug?: string
+          id?: string
+          issued_at?: string
+          score?: number
+          session_id?: string | null
+          title?: string
+          updated_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_credentials_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "checkpoint_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "worker_credentials_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "worker_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       worker_lesson_progress: {
         Row: {

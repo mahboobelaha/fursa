@@ -49,7 +49,7 @@ function TrainingPage() {
 
       <section className="rounded-lg border border-border bg-card p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-semibold">Evaluation practice & calibration checkpoint</h2>
+          <h2 className="font-semibold">Evaluation practice & final qualification</h2>
           <p className="section-copy text-sm mt-1">Apply the rubric to realistic AI evaluation tasks, get coaching feedback, then take the Module 1 checkpoint.</p>
         </div>
         <Button asChild variant="outline"><Link to="/worker/practice">Open practice <ArrowRight /></Link></Button>

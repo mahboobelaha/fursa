@@ -45,15 +45,19 @@ function AdminTraining() {
         </table>
       </section>
       <section className="space-y-3">
-        <h2 className="font-semibold text-lg">Practice task library</h2>
+        <h2 className="font-semibold text-lg">Curated task library</h2>
+        <p className="text-sm text-muted-foreground">Fursa-approved training and qualification tasks. Only approved, active tasks reach workers; reference answers never leave the server before submission.</p>
         {data.tasks.map((t) => (
           <details key={t.id} className="rounded-lg border border-border p-4 text-sm">
             <summary className="cursor-pointer flex flex-wrap items-center gap-2">
-              <Badge variant={t.mode === "checkpoint" ? "default" : "secondary"}>{t.mode}</Badge>
-              <span className="font-medium">{t.slug}</span>
+              <Badge variant={t.mode === "checkpoint" ? "default" : "secondary"}>{t.mode === "checkpoint" ? "Qualification" : "Practice"}</Badge>
+              <Badge variant="outline" className="capitalize">{t.review_status}</Badge>
+              <span className="font-medium">{t.title || t.slug}</span>
               <span className="text-muted-foreground">· {t.task_type} · {t.difficulty} · {t.source_type}{t.active ? "" : " · inactive"}</span>
             </summary>
             <div className="mt-3 space-y-2">
+              <p><strong>Dimensions:</strong> {t.rubric_dimensions.map(dimensionLabel).join(", ")}</p>
+              {t.context_passage && <p><strong>Source passage:</strong> {t.context_passage}</p>}
               <p><strong>Prompt:</strong> {t.user_prompt}</p>
               <p><strong>Response A:</strong> {t.response_a}</p>
               <p><strong>Response B:</strong> {t.response_b}</p>

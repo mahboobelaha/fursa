@@ -4,7 +4,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { DIMENSIONS, PREFERENCES, MIN_EXPLANATION, dimensionLabel, type Preference } from "@/lib/evaluation-scoring";
 
-export type WorkspaceTask = { id: string; user_prompt: string; shownA: string; shownB: string; flipped: boolean; rubric_dimensions: string[]; difficulty: string; instructions: string };
+export type WorkspaceTask = { id: string; title?: string; context_passage?: string | null; user_prompt: string; shownA: string; shownB: string; flipped: boolean; rubric_dimensions: string[]; difficulty: string; instructions: string };
 export type Submission = { choice: Preference; dimensions: string[]; explanation: string };
 
 const RUBRIC = [
@@ -36,12 +36,19 @@ export function EvaluationWorkspace({ task, label, onSubmit, disabled, locked }:
       <div className="space-y-6">
         <div>
           <p className="eyebrow">{label}</p>
-          <h1 className="text-2xl font-semibold mt-2">Evaluation Task</h1>
+          <h1 className="text-2xl font-semibold mt-2">{task.title || "Evaluation Task"}</h1>
           <div className="mt-2 flex flex-wrap gap-2">
             <Badge variant="secondary" className="capitalize">{task.difficulty}</Badge>
             {task.rubric_dimensions.map((d) => <Badge key={d} variant="outline">Evaluate: {dimensionLabel(d)}</Badge>)}
           </div>
         </div>
+        {task.instructions && <p className="text-sm text-muted-foreground">{task.instructions}</p>}
+        {task.context_passage && (
+          <section className="rounded-lg border-l-4 border-primary bg-card p-4">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Source passage</h2>
+            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{task.context_passage}</p>
+          </section>
+        )}
         <section className="rounded-lg border border-border bg-secondary/40 p-4">
           <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">User prompt</h2>
           <p className="mt-2 whitespace-pre-line">{task.user_prompt}</p>

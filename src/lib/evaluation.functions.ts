@@ -2,8 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { averageScore, PASS_THRESHOLD, scoreEvaluation, skillScores, unflip, MIN_EXPLANATION, type Preference } from "./evaluation-scoring";
 
-const PUBLIC_COLS = "id, slug, mode, task_type, difficulty, rubric_dimensions, instructions, user_prompt, response_a, response_b, position";
+const PUBLIC_COLS = "id, slug, title, context_passage, mode, task_type, difficulty, rubric_dimensions, instructions, user_prompt, response_a, response_b, position";
 const CHECKPOINT_SIZE = 5;
+export const CREDENTIAL = { slug: "ai-evaluation-specialist", title: "Fursa Certified — AI Evaluation Specialist" };
 const PREFS = ["a", "b", "similar", "both_flawed"];
 
 
@@ -28,9 +29,10 @@ export const getPracticeOverview = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const sb = context.supabase;
-    const { data: tasks } = await sb.from("practice_tasks").select(PUBLIC_COLS).eq("mode", "practice").eq("active", true).order("position");
+    const { data: tasks } = await sb.from("practice_tasks").select(PUBLIC_COLS).eq("mode", "practice").eq("active", true).eq("review_status", "approved").order("position");
     const { data: attempts } = await sb.from("worker_practice_attempts").select("practice_task_id, score, reasons, created_at").eq("worker_id", context.userId).not("practice_task_id", "is", null);
     const { data: sessions } = await sb.from("checkpoint_sessions").select("id, status, score, passed, started_at, completed_at").eq("worker_id", context.userId).order("started_at", { ascending: false });
+    const { data: cred } = await sb.from("worker_credentials").select("title, score, issued_at").eq("worker_id", context.userId).eq("credential_slug", CREDENTIAL.slug).maybeSingle();
     const best = new Map<string, number>();
     for (const a of attempts ?? []) if (a.practice_task_id) best.set(a.practice_task_id, Math.max(best.get(a.practice_task_id) ?? 0, a.score ?? 0));
     const taskDims = new Map((tasks ?? []).map((t) => [t.id, t.rubric_dimensions]));
@@ -48,6 +50,7 @@ export const getPracticeOverview = createServerFn({ method: "GET" })
       inProgressSession: (sessions ?? []).find((s) => s.status === "in_progress")?.id ?? null,
       latestCheckpoint: finished[0] ?? null,
       passed: finished.some((s) => s.passed),
+      credential: cred ?? null,
     };
   });
 
@@ -56,9 +59,9 @@ export const getPracticeTask = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { slug: string }) => ({ slug: String(d.slug).slice(0, 100) }))
   .handler(async ({ data, context }) => {
-    const { data: t } = await context.supabase.from("practice_tasks").select(PUBLIC_COLS).eq("slug", data.slug).eq("mode", "practice").eq("active", true).maybeSingle();
+    const { data: t } = await context.supabase.from("practice_tasks").select(PUBLIC_COLS).eq("slug", data.slug).eq("mode", "practice").eq("active", true).eq("review_status", "approved").maybeSingle();
     if (!t) return null;
-    const { data: list } = await context.supabase.from("practice_tasks").select("slug, position").eq("mode", "practice").eq("active", true).order("position");
+    const { data: list } = await context.supabase.from("practice_tasks").select("slug, position").eq("mode", "practice").eq("active", true).eq("review_status", "approved").order("position");
     const idx = (list ?? []).findIndex((x) => x.slug === t.slug);
     const flipped = Math.random() < 0.5;
     const { response_a, response_b, ...rest } = t;
@@ -96,11 +99,11 @@ export const startCheckpoint = createServerFn({ method: "POST" })
     const db = await admin();
     const { data: open } = await db.from("checkpoint_sessions").select("id").eq("worker_id", context.userId).eq("status", "in_progress").maybeSingle();
     if (open) return { sessionId: open.id };
-    const { data: practice } = await db.from("practice_tasks").select("id").eq("mode", "practice").eq("active", true);
+    const { data: practice } = await db.from("practice_tasks").select("id").eq("mode", "practice").eq("active", true).eq("review_status", "approved");
     const { data: done } = await db.from("worker_practice_attempts").select("practice_task_id").eq("worker_id", context.userId).not("practice_task_id", "is", null);
     const doneSet = new Set((done ?? []).map((d) => d.practice_task_id));
     if (!(practice ?? []).every((p) => doneSet.has(p.id))) throw new Error("Complete all practice tasks first.");
-    const { data: pool } = await db.from("practice_tasks").select("id").eq("mode", "checkpoint").eq("active", true);
+    const { data: pool } = await db.from("practice_tasks").select("id").eq("mode", "checkpoint").eq("active", true).eq("review_status", "approved");
     const { data: seen } = await db.from("checkpoint_responses").select("task_id").eq("worker_id", context.userId);
     const seenSet = new Set((seen ?? []).map((s) => s.task_id));
     const shuffled = [...(pool ?? [])].sort(() => Math.random() - 0.5);
@@ -164,7 +167,10 @@ export const submitCheckpointResponse = createServerFn({ method: "POST" })
     const { data: all } = await db.from("checkpoint_responses").select("score").eq("session_id", s.id);
     if ((all ?? []).length >= s.task_ids.length) {
       const score = averageScore((all ?? []).map((a) => a.score));
-      await db.from("checkpoint_sessions").update({ status: "completed", score, passed: score >= PASS_THRESHOLD, completed_at: new Date().toISOString() }).eq("id", s.id);
+      const passed = score >= PASS_THRESHOLD;
+      await db.from("checkpoint_sessions").update({ status: "completed", score, passed, completed_at: new Date().toISOString() }).eq("id", s.id);
+      // The credential is issued only by demonstrated competency, never by lesson completion.
+      if (passed) await db.from("worker_credentials").upsert({ worker_id: context.userId, credential_slug: CREDENTIAL.slug, title: CREDENTIAL.title, score, session_id: s.id }, { onConflict: "worker_id,credential_slug", ignoreDuplicates: true });
       return { finished: true };
     }
     return { finished: false };

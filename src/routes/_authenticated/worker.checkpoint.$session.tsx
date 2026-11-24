@@ -9,7 +9,7 @@ import { pageHead } from "@/lib/metadata";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/worker/checkpoint/$session")({
-  head: () => pageHead("Calibration checkpoint", "Module 1 calibration checkpoint for the AI Evaluation Specialist pathway."),
+  head: () => pageHead("Final qualification", "Unseen, uncoached qualification for Fursa Certified — AI Evaluation Specialist."),
   loader: async ({ context, params }) => {
     const c = await context.queryClient.ensureQueryData(checkpointQuery(params.session));
     if (!c) throw notFound();
@@ -26,12 +26,12 @@ function Checkpoint() {
   if (c.status === "completed") {
     return (
       <div className="py-10 space-y-6 max-w-3xl">
-        <p className="eyebrow">Module 1 Calibration Checkpoint</p>
-        <h1 className="section-title">{c.passed ? "Module 1 Checkpoint Passed ✓" : "More practice recommended"}</h1>
-        <p className="text-3xl font-semibold">Calibration Score: {c.score}%</p>
+        <p className="eyebrow">Final Qualification · AI Evaluation Specialist</p>
+        <h1 className="section-title">{c.passed ? "AI Evaluation Specialist — Passed ✓" : "More Practice Required"}</h1>
+        <p className="text-3xl font-semibold">Qualification Score: {c.score}%</p>
         <p className="section-copy">{c.passed
-          ? "You demonstrated consistent understanding of the core AI evaluation rubric. The next stage of the pathway is unlocked."
-          : `The passing score is ${PASS_THRESHOLD}%. Review the explanations below, return to practice, and retake the checkpoint when ready — you will get a different set where possible.`}</p>
+          ? "You demonstrated competency against Fursa's gold-standard tasks and earned Fursa Certified — AI Evaluation Specialist."
+          : `The passing score is ${PASS_THRESHOLD}%. Review the explanations below, return to practice, and retake the qualification when ready — you will get a different set where possible.`}</p>
         <ol className="space-y-3">
           {c.review.map((r, i) => (
             <li key={r.id} className="rounded-lg border border-border p-4 text-sm">
@@ -50,10 +50,10 @@ function Checkpoint() {
   return (
     <div className="py-8 space-y-6">
       <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>Checkpoint mode · no feedback until the end</span><span>Task {c.index} of {c.total}</span>
+        <span>Qualification mode · no feedback or retries until the end</span><span>Task {c.index} of {c.total}</span>
       </div>
       <div className="h-1.5 rounded-full bg-secondary"><div className="h-1.5 rounded-full bg-primary" style={{ width: `${((c.index - 1) / c.total) * 100}%` }} /></div>
-      <EvaluationWorkspace key={task.id} task={task} label="Module 1 Calibration Checkpoint"
+      <EvaluationWorkspace key={task.id} task={task} label="Final Qualification"
         onSubmit={async (s) => {
           await submit({ data: { sessionId: session, taskId: task.id, flipped: task.flipped, ...s } });
           await qc.invalidateQueries({ queryKey: checkpointQuery(session).queryKey });

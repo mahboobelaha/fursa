@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { myWorkQuery } from "@/lib/work-query";
-import { ASSIGNMENT_LABEL, workBucket } from "@/lib/opportunity-requirements";
+import { ASSIGNMENT_LABEL, PAYMENT_LABEL, workBucket } from "@/lib/opportunity-requirements";
 import { pageHead } from "@/lib/metadata";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,8 +32,10 @@ function MyWork() {
                     <div>
                       <div className="flex flex-wrap items-center gap-2"><p className="font-medium">{w.title}</p><Badge variant="secondary">{ASSIGNMENT_LABEL[w.status]}</Badge></div>
                       <p className="text-sm text-muted-foreground mt-1">Tasks completed: {w.done}/{w.total} · {w.payment.toLocaleString()} sats{w.submittedAt && ` · Submitted ${new Date(w.submittedAt).toLocaleDateString()}`}</p>
+                      {w.paymentStatus && <p className="text-sm mt-1">Payment: <span className="font-semibold">{w.payment.toLocaleString()} sats</span> · Payment status: <span className="font-semibold">{PAYMENT_LABEL[w.paymentStatus]}</span></p>}
+                      {w.status === "revision_requested" && w.feedback && <p className="text-sm mt-2 rounded-md bg-secondary p-3"><span className="font-medium">Employer feedback: </span>{w.feedback}</p>}
                     </div>
-                    {key === "active" && <Button size="sm" asChild><Link to="/worker/work/$assignment" params={{ assignment: w.id }}>Continue</Link></Button>}
+                    {key === "active" && <Button size="sm" asChild><Link to="/worker/work/$assignment" params={{ assignment: w.id }}>{w.status === "revision_requested" ? "Revise & Resubmit" : "Continue"}</Link></Button>}
                   </article>
                 ))}
               </div>

@@ -9,3 +9,4 @@
 - [x] Worker onboarding (7 steps), private profile with owner-only access
 - [x] Worker home with journey, supporting cards, navigation and placeholder sections
 - [ ] Verify onboarding end to end signed in — blocked: browser sign-in unavailable for this external Supabase project.
+- Employer review, approval, revision, payment-ready, worker Lightning address (done)

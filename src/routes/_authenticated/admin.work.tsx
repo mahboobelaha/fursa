@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { accountQuery } from "@/lib/account-query";
 import { submissionsAdminQuery } from "@/lib/work-query";
-import { ASSIGNMENT_LABEL } from "@/lib/opportunity-requirements";
+import { ASSIGNMENT_LABEL, PAYMENT_LABEL } from "@/lib/opportunity-requirements";
 import { pageHead } from "@/lib/metadata";
 import { Badge } from "@/components/ui/badge";
 
@@ -28,8 +28,11 @@ function AdminWork() {
           <summary className="cursor-pointer flex flex-wrap items-center gap-3">
             <span className="font-medium">{a.worker}</span><span className="text-sm text-muted-foreground">{a.project}</span>
             <Badge variant="secondary">{ASSIGNMENT_LABEL[a.status]}</Badge>
+            {a.paymentStatus && <Badge variant="outline">Payment: {PAYMENT_LABEL[a.paymentStatus]}</Badge>}
+            {a.rating && <span className="text-sm">Employer rating: {a.rating.replace("_", " ")}</span>}
             <span className="text-sm text-muted-foreground">{a.responses.length} responses · {a.payment.toLocaleString()} sats</span>
           </summary>
+          {a.note && <p className="mt-3 text-sm">Employer note: {a.note}</p>}
           <ol className="mt-4 space-y-3 text-sm">
             {a.responses.map((r) => (
               <li key={r.position} className="border-t border-border pt-3">

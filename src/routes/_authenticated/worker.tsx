@@ -9,7 +9,7 @@ export const NAV = [
   { to: "/worker/credentials", label: "Skill Passport" },
   { to: "/worker/opportunities", label: "Opportunities" },
   { to: "/worker/work", label: "My Work" },
-  { to: "/worker/$section", section: "earnings", label: "Earnings" },
+  { to: "/worker/earnings", label: "Earnings" },
   { to: "/worker/verification", label: "Verification" },
   { to: "/worker/profile", label: "Profile" },
 ] as const;

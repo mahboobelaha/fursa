@@ -4,7 +4,6 @@ import { pageHead } from "@/lib/metadata";
 
 const SECTIONS: Record<string, { title: string; body: string }> = {
   pathway: { title: "My Pathway", body: "Your recommended pathway — starting with AI Evaluation Specialist — will map each step from verification to paid work." },
-  earnings: { title: "Earnings", body: "Your earnings from completed work will be shown here. Current balance: 0 sats." },
 };
 
 export const Route = createFileRoute("/_authenticated/worker/$section")({

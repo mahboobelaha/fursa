@@ -25,8 +25,10 @@ import { Route as AuthenticatedAdminWorkRouteImport } from './routes/_authentica
 import { Route as AuthenticatedWorkerIndexRouteImport } from './routes/_authenticated/worker.index'
 import { Route as AuthenticatedWorkerSectionRouteImport } from './routes/_authenticated/worker.$section'
 import { Route as AuthenticatedWorkerCredentialsRouteImport } from './routes/_authenticated/worker.credentials'
+import { Route as AuthenticatedWorkerEarningsRouteImport } from './routes/_authenticated/worker.earnings'
 import { Route as AuthenticatedWorkerProfileRouteImport } from './routes/_authenticated/worker.profile'
 import { Route as AuthenticatedWorkerVerificationRouteImport } from './routes/_authenticated/worker.verification'
+import { Route as AuthenticatedEmployerReviewIdRouteImport } from './routes/_authenticated/employer.review.$id'
 import { Route as AuthenticatedWorkerCheckpointSessionRouteImport } from './routes/_authenticated/worker.checkpoint.$session'
 import { Route as AuthenticatedWorkerOpportunitiesIndexRouteImport } from './routes/_authenticated/worker.opportunities.index'
 import { Route as AuthenticatedWorkerOpportunitiesSlugRouteImport } from './routes/_authenticated/worker.opportunities.$slug'
@@ -121,6 +123,12 @@ const AuthenticatedWorkerCredentialsRoute =
     path: '/credentials',
     getParentRoute: () => AuthenticatedWorkerRoute,
   } as any)
+const AuthenticatedWorkerEarningsRoute =
+  AuthenticatedWorkerEarningsRouteImport.update({
+    id: '/earnings',
+    path: '/earnings',
+    getParentRoute: () => AuthenticatedWorkerRoute,
+  } as any)
 const AuthenticatedWorkerProfileRoute =
   AuthenticatedWorkerProfileRouteImport.update({
     id: '/profile',
@@ -132,6 +140,12 @@ const AuthenticatedWorkerVerificationRoute =
     id: '/verification',
     path: '/verification',
     getParentRoute: () => AuthenticatedWorkerRoute,
+  } as any)
+const AuthenticatedEmployerReviewIdRoute =
+  AuthenticatedEmployerReviewIdRouteImport.update({
+    id: '/employer/review/$id',
+    path: '/employer/review/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedWorkerCheckpointSessionRoute =
   AuthenticatedWorkerCheckpointSessionRouteImport.update({
@@ -203,9 +217,11 @@ export interface FileRoutesByFullPath {
   '/admin/work': typeof AuthenticatedAdminWorkRoute
   '/worker/$section': typeof AuthenticatedWorkerSectionRoute
   '/worker/credentials': typeof AuthenticatedWorkerCredentialsRoute
+  '/worker/earnings': typeof AuthenticatedWorkerEarningsRoute
   '/worker/profile': typeof AuthenticatedWorkerProfileRoute
   '/worker/verification': typeof AuthenticatedWorkerVerificationRoute
   '/worker/': typeof AuthenticatedWorkerIndexRoute
+  '/employer/review/$id': typeof AuthenticatedEmployerReviewIdRoute
   '/worker/checkpoint/$session': typeof AuthenticatedWorkerCheckpointSessionRoute
   '/worker/opportunities/$slug': typeof AuthenticatedWorkerOpportunitiesSlugRoute
   '/worker/practice/$task': typeof AuthenticatedWorkerPracticeTaskRoute
@@ -230,9 +246,11 @@ export interface FileRoutesByTo {
   '/admin/work': typeof AuthenticatedAdminWorkRoute
   '/worker/$section': typeof AuthenticatedWorkerSectionRoute
   '/worker/credentials': typeof AuthenticatedWorkerCredentialsRoute
+  '/worker/earnings': typeof AuthenticatedWorkerEarningsRoute
   '/worker/profile': typeof AuthenticatedWorkerProfileRoute
   '/worker/verification': typeof AuthenticatedWorkerVerificationRoute
   '/worker': typeof AuthenticatedWorkerIndexRoute
+  '/employer/review/$id': typeof AuthenticatedEmployerReviewIdRoute
   '/worker/checkpoint/$session': typeof AuthenticatedWorkerCheckpointSessionRoute
   '/worker/opportunities/$slug': typeof AuthenticatedWorkerOpportunitiesSlugRoute
   '/worker/practice/$task': typeof AuthenticatedWorkerPracticeTaskRoute
@@ -260,9 +278,11 @@ export interface FileRoutesById {
   '/_authenticated/admin/work': typeof AuthenticatedAdminWorkRoute
   '/_authenticated/worker/$section': typeof AuthenticatedWorkerSectionRoute
   '/_authenticated/worker/credentials': typeof AuthenticatedWorkerCredentialsRoute
+  '/_authenticated/worker/earnings': typeof AuthenticatedWorkerEarningsRoute
   '/_authenticated/worker/profile': typeof AuthenticatedWorkerProfileRoute
   '/_authenticated/worker/verification': typeof AuthenticatedWorkerVerificationRoute
   '/_authenticated/worker/': typeof AuthenticatedWorkerIndexRoute
+  '/_authenticated/employer/review/$id': typeof AuthenticatedEmployerReviewIdRoute
   '/_authenticated/worker/checkpoint/$session': typeof AuthenticatedWorkerCheckpointSessionRoute
   '/_authenticated/worker/opportunities/$slug': typeof AuthenticatedWorkerOpportunitiesSlugRoute
   '/_authenticated/worker/practice/$task': typeof AuthenticatedWorkerPracticeTaskRoute
@@ -290,9 +310,11 @@ export interface FileRouteTypes {
     | '/admin/work'
     | '/worker/$section'
     | '/worker/credentials'
+    | '/worker/earnings'
     | '/worker/profile'
     | '/worker/verification'
     | '/worker/'
+    | '/employer/review/$id'
     | '/worker/checkpoint/$session'
     | '/worker/opportunities/$slug'
     | '/worker/practice/$task'
@@ -317,9 +339,11 @@ export interface FileRouteTypes {
     | '/admin/work'
     | '/worker/$section'
     | '/worker/credentials'
+    | '/worker/earnings'
     | '/worker/profile'
     | '/worker/verification'
     | '/worker'
+    | '/employer/review/$id'
     | '/worker/checkpoint/$session'
     | '/worker/opportunities/$slug'
     | '/worker/practice/$task'
@@ -346,9 +370,11 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/work'
     | '/_authenticated/worker/$section'
     | '/_authenticated/worker/credentials'
+    | '/_authenticated/worker/earnings'
     | '/_authenticated/worker/profile'
     | '/_authenticated/worker/verification'
     | '/_authenticated/worker/'
+    | '/_authenticated/employer/review/$id'
     | '/_authenticated/worker/checkpoint/$session'
     | '/_authenticated/worker/opportunities/$slug'
     | '/_authenticated/worker/practice/$task'
@@ -484,6 +510,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkerCredentialsRouteImport
       parentRoute: typeof AuthenticatedWorkerRoute
     }
+    '/_authenticated/worker/earnings': {
+      id: '/_authenticated/worker/earnings'
+      path: '/earnings'
+      fullPath: '/worker/earnings'
+      preLoaderRoute: typeof AuthenticatedWorkerEarningsRouteImport
+      parentRoute: typeof AuthenticatedWorkerRoute
+    }
     '/_authenticated/worker/profile': {
       id: '/_authenticated/worker/profile'
       path: '/profile'
@@ -497,6 +530,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/worker/verification'
       preLoaderRoute: typeof AuthenticatedWorkerVerificationRouteImport
       parentRoute: typeof AuthenticatedWorkerRoute
+    }
+    '/_authenticated/employer/review/$id': {
+      id: '/_authenticated/employer/review/$id'
+      path: '/employer/review/$id'
+      fullPath: '/employer/review/$id'
+      preLoaderRoute: typeof AuthenticatedEmployerReviewIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/worker/checkpoint/$session': {
       id: '/_authenticated/worker/checkpoint/$session'
@@ -567,6 +607,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedWorkerRouteChildren {
   AuthenticatedWorkerSectionRoute: typeof AuthenticatedWorkerSectionRoute
   AuthenticatedWorkerCredentialsRoute: typeof AuthenticatedWorkerCredentialsRoute
+  AuthenticatedWorkerEarningsRoute: typeof AuthenticatedWorkerEarningsRoute
   AuthenticatedWorkerProfileRoute: typeof AuthenticatedWorkerProfileRoute
   AuthenticatedWorkerVerificationRoute: typeof AuthenticatedWorkerVerificationRoute
   AuthenticatedWorkerIndexRoute: typeof AuthenticatedWorkerIndexRoute
@@ -584,6 +625,7 @@ interface AuthenticatedWorkerRouteChildren {
 const AuthenticatedWorkerRouteChildren: AuthenticatedWorkerRouteChildren = {
   AuthenticatedWorkerSectionRoute: AuthenticatedWorkerSectionRoute,
   AuthenticatedWorkerCredentialsRoute: AuthenticatedWorkerCredentialsRoute,
+  AuthenticatedWorkerEarningsRoute: AuthenticatedWorkerEarningsRoute,
   AuthenticatedWorkerProfileRoute: AuthenticatedWorkerProfileRoute,
   AuthenticatedWorkerVerificationRoute: AuthenticatedWorkerVerificationRoute,
   AuthenticatedWorkerIndexRoute: AuthenticatedWorkerIndexRoute,
@@ -613,6 +655,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminTrainingRoute: typeof AuthenticatedAdminTrainingRoute
   AuthenticatedAdminVerificationRoute: typeof AuthenticatedAdminVerificationRoute
   AuthenticatedAdminWorkRoute: typeof AuthenticatedAdminWorkRoute
+  AuthenticatedEmployerReviewIdRoute: typeof AuthenticatedEmployerReviewIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -622,6 +665,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminTrainingRoute: AuthenticatedAdminTrainingRoute,
   AuthenticatedAdminVerificationRoute: AuthenticatedAdminVerificationRoute,
   AuthenticatedAdminWorkRoute: AuthenticatedAdminWorkRoute,
+  AuthenticatedEmployerReviewIdRoute: AuthenticatedEmployerReviewIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

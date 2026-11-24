@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { accountQuery } from "@/lib/account-query";
 import { pageHead } from "@/lib/metadata";
 import { Button } from "@/components/ui/button";
+import { EmployerDashboard } from "@/components/employer-dashboard";
+import { employerDashboardQuery } from "@/lib/review-query";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () =>
@@ -16,6 +18,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   loader: async ({ context }) => {
     const account = await context.queryClient.ensureQueryData(accountQuery);
     if (account.role === "worker") throw redirect({ to: "/worker" });
+    if (account.role === "employer") await context.queryClient.ensureQueryData(employerDashboardQuery);
   },
   component: Dashboard,
 });
@@ -99,6 +102,7 @@ function Dashboard() {
               </div>
             )}
           </div>
+          {role === "employer" && <EmployerDashboard />}
           <div className="border-t border-border py-8 flex items-start gap-4">
             <LockKeyhole size={22} className="text-primary" />
             <div>

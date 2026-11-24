@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { checkRequirements, type AssignmentStatus } from "./opportunity-requirements";
+import { checkRequirements, workerCanEdit, type AssignmentStatus, type PaymentStatus } from "./opportunity-requirements";
+import { normalizeLightningAddress } from "./lightning";
 import { MIN_EXPLANATION } from "./evaluation-scoring";
 
 const PREFS = ["a", "b", "similar", "both_flawed"];
@@ -94,22 +95,23 @@ export const getAssignment = createServerFn({ method: "GET" })
   .inputValidator((d: { id: string }) => ({ id: String(d.id) }))
   .handler(async ({ data, context }) => {
     const sb = context.supabase;
-    const { data: a } = await sb.from("project_assignments").select("id, status, accepted_at, submitted_at, opportunity_id").eq("id", data.id).eq("worker_id", context.userId).maybeSingle();
+    const { data: a } = await sb.from("project_assignments").select("id, status, accepted_at, submitted_at, opportunity_id, revision_feedback").eq("id", data.id).eq("worker_id", context.userId).maybeSingle();
     if (!a) throw new Error("Assignment not found");
     const [{ data: o }, { data: tasks }, { data: resp }] = await Promise.all([
       sb.from("opportunities").select("title, payment_sats, task_count").eq("id", a.opportunity_id).single(),
       sb.from("production_tasks").select("id, position, title, instructions, context_passage, user_prompt, response_a, response_b, rubric_dimensions, difficulty").eq("opportunity_id", a.opportunity_id).eq("active", true).order("position"),
-      sb.from("project_task_responses").select("task_id").eq("assignment_id", a.id),
+      sb.from("project_task_responses").select("task_id, selected_preference, selected_dimensions, written_reason").eq("assignment_id", a.id),
     ]);
-    const done = new Set((resp ?? []).map((r: any) => r.task_id));
-    return { ...a, status: a.status as AssignmentStatus, opportunity: o, tasks: (tasks ?? []).map((t: any) => ({ ...t, done: done.has(t.id) })) };
+    const byTask = new Map((resp ?? []).map((r: any) => [r.task_id, r]));
+    return { ...a, status: a.status as AssignmentStatus, revision_feedback: (a.revision_feedback ?? null) as string | null, opportunity: o,
+      tasks: (tasks ?? []).map((t: any) => { const r: any = byTask.get(t.id); return { ...t, done: !!r, response: r ? { choice: r.selected_preference as string, dimensions: r.selected_dimensions as string[], explanation: r.written_reason as string } : null }; }) };
   });
 
 async function ownAssignment(c: Ctx, id: string) {
   await requireRole(c, "worker");
   const { data: a } = await c.supabase.from("project_assignments").select("id, status, opportunity_id").eq("id", id).eq("worker_id", c.userId).maybeSingle();
   if (!a) throw new Error("Assignment not found");
-  if (a.status !== "accepted" && a.status !== "in_progress") throw new Error("This work has already been submitted.");
+  if (!workerCanEdit(a.status)) throw new Error("This work has already been submitted.");
   return a;
 }
 
@@ -126,7 +128,10 @@ export const submitTaskResponse = createServerFn({ method: "POST" })
     const sb = await admin();
     const { data: t } = await sb.from("production_tasks").select("id").eq("id", data.taskId).eq("opportunity_id", a.opportunity_id).maybeSingle();
     if (!t) throw new Error("Task not found");
-    const { error } = await sb.from("project_task_responses").insert({ assignment_id: a.id, task_id: t.id, worker_id: context.userId, selected_preference: data.choice, selected_dimensions: data.dimensions, written_reason: data.explanation });
+    const row = { assignment_id: a.id, task_id: t.id, worker_id: context.userId, selected_preference: data.choice, selected_dimensions: data.dimensions, written_reason: data.explanation, submitted_at: new Date().toISOString() };
+    const { error } = a.status === "revision_requested"
+      ? await sb.from("project_task_responses").upsert(row, { onConflict: "assignment_id,task_id" })
+      : await sb.from("project_task_responses").insert(row);
     if (error) throw new Error(error.code === "23505" ? "This task was already submitted." : "Could not save your response.");
     if (a.status === "accepted") await sb.from("project_assignments").update({ status: "in_progress" }).eq("id", a.id);
     return { ok: true };
@@ -143,7 +148,7 @@ export const submitAssignment = createServerFn({ method: "POST" })
       sb.from("project_task_responses").select("id", { count: "exact", head: true }).eq("assignment_id", a.id),
     ]);
     if (!total || (done ?? 0) < total) throw new Error("Complete every task before submitting.");
-    await sb.from("project_assignments").update({ status: "submitted", submitted_at: new Date().toISOString() }).eq("id", a.id);
+    await sb.from("project_assignments").update({ status: "submitted", submitted_at: new Date().toISOString(), revision_feedback: null }).eq("id", a.id);
     return { ok: true };
   });
 
@@ -151,14 +156,16 @@ export const listMyWork = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const sb = context.supabase;
-    const { data: as } = await sb.from("project_assignments").select("id, status, accepted_at, submitted_at, approved_at, opportunity_id").eq("worker_id", context.userId).order("accepted_at", { ascending: false });
+    const { data: as } = await sb.from("project_assignments").select("id, status, accepted_at, submitted_at, approved_at, opportunity_id, revision_feedback").eq("worker_id", context.userId).order("accepted_at", { ascending: false });
     const ids = (as ?? []).map((a: any) => a.opportunity_id);
     const { data: opps } = ids.length ? await sb.from("opportunities").select("id, title, payment_sats").in("id", ids) : { data: [] };
     const { data: tasks } = ids.length ? await sb.from("production_tasks").select("id, opportunity_id").in("opportunity_id", ids).eq("active", true) : { data: [] };
     const { data: resp } = await sb.from("project_task_responses").select("assignment_id").eq("worker_id", context.userId);
+    const { data: pays } = await sb.from("project_payments").select("assignment_id, amount_sats, payment_status").eq("worker_id", context.userId);
     return (as ?? []).map((a: any) => {
       const o = (opps ?? []).find((x: any) => x.id === a.opportunity_id);
-      return { id: a.id as string, status: a.status as AssignmentStatus, title: o?.title ?? "Project", payment: o?.payment_sats ?? 0, submittedAt: a.submitted_at as string | null,
+      return { id: a.id as string, status: a.status as AssignmentStatus, title: o?.title ?? "Project", payment: o?.payment_sats ?? 0, submittedAt: a.submitted_at as string | null, feedback: (a.revision_feedback ?? null) as string | null,
+        paymentStatus: ((pays ?? []).find((p: any) => p.assignment_id === a.id)?.payment_status ?? null) as PaymentStatus | null,
         total: (tasks ?? []).filter((t: any) => t.opportunity_id === a.opportunity_id).length, done: (resp ?? []).filter((r: any) => r.assignment_id === a.id).length };
     });
   });
@@ -169,12 +176,44 @@ export const listSubmissionsAdmin = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await requireRole(context, "admin");
     const sb = await admin();
-    const { data: as } = await sb.from("project_assignments").select("id, status, worker_id, accepted_at, submitted_at, opportunities(title, payment_sats), worker_profiles(first_name, professional_display_name)").order("accepted_at", { ascending: false });
+    const { data: as } = await sb.from("project_assignments").select("id, status, worker_id, accepted_at, submitted_at, quality_rating, employer_note, revision_feedback, reviewed_at, opportunities(title, payment_sats), worker_profiles(first_name, professional_display_name)").order("accepted_at", { ascending: false });
     const { data: resp } = await sb.from("project_task_responses").select("assignment_id, selected_preference, selected_dimensions, written_reason, submitted_at, production_tasks(position, title)");
+    const { data: pays } = await sb.from("project_payments").select("assignment_id, payment_status, payment_error");
     return (as ?? []).map((a: any) => ({
       id: a.id as string, status: a.status as AssignmentStatus, submittedAt: a.submitted_at as string | null,
+      rating: (a.quality_rating ?? null) as string | null, note: (a.employer_note ?? a.revision_feedback ?? null) as string | null,
+      paymentStatus: ((pays ?? []).find((p: any) => p.assignment_id === a.id)?.payment_status ?? null) as PaymentStatus | null,
       project: a.opportunities?.title ?? "", payment: a.opportunities?.payment_sats ?? 0,
       worker: a.worker_profiles?.professional_display_name?.trim() || a.worker_profiles?.first_name || "Worker",
       responses: (resp ?? []).filter((r: any) => r.assignment_id === a.id).map((r: any) => ({ position: r.production_tasks?.position ?? 0, title: r.production_tasks?.title ?? "", preference: r.selected_preference as string, dimensions: r.selected_dimensions as string[], reason: r.written_reason as string })).sort((x: any, y: any) => x.position - y.position),
     }));
+  });
+
+/** Worker payout destination — only the worker reads or changes her own. */
+export const getPayoutSettings = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data } = await context.supabase.from("worker_payout_settings").select("lightning_address").eq("worker_id", context.userId).maybeSingle();
+    const { data: pays } = await context.supabase.from("project_payments").select("amount_sats, payment_status").eq("worker_id", context.userId);
+    const sum = (st: string) => (pays ?? []).filter((p: any) => p.payment_status === st).reduce((n: number, p: any) => n + p.amount_sats, 0);
+    return { lightningAddress: (data?.lightning_address ?? null) as string | null, ready: sum("ready") + sum("processing"), paid: sum("paid") };
+  });
+
+export const savePayoutSettings = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { lightningAddress: string | null }) => {
+    if (d.lightningAddress === null || d.lightningAddress === "") return { lightningAddress: null };
+    const v = normalizeLightningAddress(d.lightningAddress);
+    if (!v) throw new Error("Enter a valid Lightning address, like name@wallet.com.");
+    return { lightningAddress: v };
+  })
+  .handler(async ({ data, context }) => {
+    await requireRole(context, "worker");
+    const sb = await admin();
+    if (data.lightningAddress === null) await sb.from("worker_payout_settings").delete().eq("worker_id", context.userId);
+    else {
+      const { error } = await sb.from("worker_payout_settings").upsert({ worker_id: context.userId, lightning_address: data.lightningAddress });
+      if (error) throw new Error("Could not save your Lightning address.");
+    }
+    return { ok: true };
   });

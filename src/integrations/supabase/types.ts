@@ -135,6 +135,7 @@ export type Database = {
         Row: {
           created_at: string
           description: string
+          employer_id: string | null
           estimated_time: string
           evaluation_criteria: string[]
           id: string
@@ -153,6 +154,7 @@ export type Database = {
         Insert: {
           created_at?: string
           description: string
+          employer_id?: string | null
           estimated_time: string
           evaluation_criteria?: string[]
           id?: string
@@ -171,6 +173,7 @@ export type Database = {
         Update: {
           created_at?: string
           description?: string
+          employer_id?: string | null
           estimated_time?: string
           evaluation_criteria?: string[]
           id?: string
@@ -186,7 +189,15 @@ export type Database = {
           title?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "opportunities_employer_id_fkey"
+            columns: ["employer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       practice_task_reference_answers: {
         Row: {
@@ -377,9 +388,14 @@ export type Database = {
           accepted_at: string
           approved_at: string | null
           created_at: string
+          employer_note: string | null
           id: string
           opportunity_id: string
           paid_at: string | null
+          quality_rating: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          revision_feedback: string | null
           status: string
           submitted_at: string | null
           updated_at: string
@@ -389,9 +405,14 @@ export type Database = {
           accepted_at?: string
           approved_at?: string | null
           created_at?: string
+          employer_note?: string | null
           id?: string
           opportunity_id: string
           paid_at?: string | null
+          quality_rating?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          revision_feedback?: string | null
           status?: string
           submitted_at?: string | null
           updated_at?: string
@@ -401,9 +422,14 @@ export type Database = {
           accepted_at?: string
           approved_at?: string | null
           created_at?: string
+          employer_note?: string | null
           id?: string
           opportunity_id?: string
           paid_at?: string | null
+          quality_rating?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          revision_feedback?: string | null
           status?: string
           submitted_at?: string | null
           updated_at?: string
@@ -419,6 +445,72 @@ export type Database = {
           },
           {
             foreignKeyName: "project_assignments_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "worker_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      project_payments: {
+        Row: {
+          amount_sats: number
+          approved_at: string | null
+          assignment_id: string
+          created_at: string
+          external_payment_id: string | null
+          id: string
+          lightning_address: string | null
+          paid_at: string | null
+          payment_error: string | null
+          payment_hash: string | null
+          payment_provider: string | null
+          payment_status: string
+          updated_at: string
+          worker_id: string
+        }
+        Insert: {
+          amount_sats: number
+          approved_at?: string | null
+          assignment_id: string
+          created_at?: string
+          external_payment_id?: string | null
+          id?: string
+          lightning_address?: string | null
+          paid_at?: string | null
+          payment_error?: string | null
+          payment_hash?: string | null
+          payment_provider?: string | null
+          payment_status?: string
+          updated_at?: string
+          worker_id: string
+        }
+        Update: {
+          amount_sats?: number
+          approved_at?: string | null
+          assignment_id?: string
+          created_at?: string
+          external_payment_id?: string | null
+          id?: string
+          lightning_address?: string | null
+          paid_at?: string | null
+          payment_error?: string | null
+          payment_hash?: string | null
+          payment_provider?: string | null
+          payment_status?: string
+          updated_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_payments_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: true
+            referencedRelation: "project_assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_payments_worker_id_fkey"
             columns: ["worker_id"]
             isOneToOne: false
             referencedRelation: "worker_profiles"
@@ -808,6 +900,35 @@ export type Database = {
             foreignKeyName: "worker_lesson_progress_worker_id_fkey"
             columns: ["worker_id"]
             isOneToOne: false
+            referencedRelation: "worker_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      worker_payout_settings: {
+        Row: {
+          created_at: string
+          lightning_address: string
+          updated_at: string
+          worker_id: string
+        }
+        Insert: {
+          created_at?: string
+          lightning_address: string
+          updated_at?: string
+          worker_id: string
+        }
+        Update: {
+          created_at?: string
+          lightning_address?: string
+          updated_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_payout_settings_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: true
             referencedRelation: "worker_profiles"
             referencedColumns: ["user_id"]
           },

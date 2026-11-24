@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application rules
+- Use top-level public routes for the homepage, information, and account forms; keep private workspaces under the client-only authenticated layout to support browser-persisted sessions.
+- Store privileges only in protected user_roles rows; public registration allows worker or employer, never admin, because account metadata is user-editable.
+- Query private account data through authenticated server functions and owner-scoped RLS; employers must never read another participant's private profile.
+- Attach session tokens through src/lib/auth-attacher.ts and keep the single identity-transition subscriber in AuthProvider to avoid cache leaks and competing listeners.
+- Keep this foundation's dashboard role-aware but minimal; add detailed workflows only through subsequent requests.
+- Use semantic global design tokens and shared Button controls; store app imagery using asset pointer JSON files to preserve theming and asset delivery.

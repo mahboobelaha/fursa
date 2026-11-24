@@ -36,3 +36,4 @@ use the editor.
 - Attach session tokens through src/lib/auth-attacher.ts and keep the single identity-transition subscriber in AuthProvider to avoid cache leaks and competing listeners.
 - Workers live under /worker (gated on a completed worker_profiles row, else /onboarding); /dashboard redirects workers there and stays minimal for other roles. Employer-facing worker names come only from employerDisplayName() so private fields never leak.
 - Use semantic global design tokens and shared Button controls; store app imagery using asset pointer JSON files to preserve theming and asset delivery.
+- Grade evaluation tasks only in server functions using the service-role client after a has_role check; gold reference answers never reach the browser before submission, and scoring logic lives in src/lib/evaluation-scoring.ts so it stays testable.

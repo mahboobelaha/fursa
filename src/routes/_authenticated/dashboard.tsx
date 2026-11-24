@@ -92,9 +92,10 @@ function Dashboard() {
             <h1 className="section-title mt-3">{content.title}</h1>
             <p className="section-copy mt-4">{content.copy}</p>
             {role === "admin" && (
-              <Button className="mt-6" asChild>
-                <Link to="/admin/verification">Open verification queue</Link>
-              </Button>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button asChild><Link to="/admin/verification">Open verification queue</Link></Button>
+                <Button variant="outline" asChild><Link to="/admin/training">Training performance</Link></Button>
+              </div>
             )}
           </div>
           <div className="border-t border-border py-8 flex items-start gap-4">

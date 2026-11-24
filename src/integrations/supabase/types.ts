@@ -14,6 +14,218 @@ export type Database = {
   }
   public: {
     Tables: {
+      checkpoint_responses: {
+        Row: {
+          correct: boolean
+          created_at: string
+          id: string
+          score: number
+          selected_dimensions: string[]
+          selected_preference: string
+          session_id: string
+          submitted_at: string
+          task_id: string
+          updated_at: string
+          worker_id: string
+          written_reason: string
+        }
+        Insert: {
+          correct: boolean
+          created_at?: string
+          id?: string
+          score: number
+          selected_dimensions?: string[]
+          selected_preference: string
+          session_id: string
+          submitted_at?: string
+          task_id: string
+          updated_at?: string
+          worker_id: string
+          written_reason?: string
+        }
+        Update: {
+          correct?: boolean
+          created_at?: string
+          id?: string
+          score?: number
+          selected_dimensions?: string[]
+          selected_preference?: string
+          session_id?: string
+          submitted_at?: string
+          task_id?: string
+          updated_at?: string
+          worker_id?: string
+          written_reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checkpoint_responses_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "checkpoint_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checkpoint_responses_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "practice_tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checkpoint_responses_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "worker_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      checkpoint_sessions: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          id: string
+          module_position: number
+          passed: boolean | null
+          score: number | null
+          started_at: string
+          status: string
+          task_ids: string[]
+          updated_at: string
+          worker_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          module_position?: number
+          passed?: boolean | null
+          score?: number | null
+          started_at?: string
+          status?: string
+          task_ids: string[]
+          updated_at?: string
+          worker_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          module_position?: number
+          passed?: boolean | null
+          score?: number | null
+          started_at?: string
+          status?: string
+          task_ids?: string[]
+          updated_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checkpoint_sessions_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "worker_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      practice_task_reference_answers: {
+        Row: {
+          acceptable_alternatives: string[]
+          created_at: string
+          expected_issues: string[]
+          expected_preference: string
+          expert_explanation: string
+          task_id: string
+          updated_at: string
+        }
+        Insert: {
+          acceptable_alternatives?: string[]
+          created_at?: string
+          expected_issues?: string[]
+          expected_preference: string
+          expert_explanation: string
+          task_id: string
+          updated_at?: string
+        }
+        Update: {
+          acceptable_alternatives?: string[]
+          created_at?: string
+          expected_issues?: string[]
+          expected_preference?: string
+          expert_explanation?: string
+          task_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "practice_task_reference_answers_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: true
+            referencedRelation: "practice_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      practice_tasks: {
+        Row: {
+          active: boolean
+          created_at: string
+          difficulty: string
+          id: string
+          instructions: string
+          mode: string
+          module_position: number
+          position: number
+          response_a: string
+          response_b: string
+          rubric_dimensions: string[]
+          slug: string
+          source_type: string
+          task_type: string
+          updated_at: string
+          user_prompt: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          difficulty: string
+          id?: string
+          instructions?: string
+          mode?: string
+          module_position?: number
+          position?: number
+          response_a: string
+          response_b: string
+          rubric_dimensions?: string[]
+          slug: string
+          source_type?: string
+          task_type: string
+          updated_at?: string
+          user_prompt: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          difficulty?: string
+          id?: string
+          instructions?: string
+          mode?: string
+          module_position?: number
+          position?: number
+          response_a?: string
+          response_b?: string
+          rubric_dimensions?: string[]
+          slug?: string
+          source_type?: string
+          task_type?: string
+          updated_at?: string
+          user_prompt?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -312,39 +524,55 @@ export type Database = {
       }
       worker_practice_attempts: {
         Row: {
+          attempt_number: number
           choice: string
           choice_correct: boolean
           created_at: string
           explanation: string
           id: string
+          practice_task_id: string | null
           reasons: string[]
-          task_id: string
+          score: number | null
+          task_id: string | null
           updated_at: string
           worker_id: string
         }
         Insert: {
+          attempt_number?: number
           choice: string
           choice_correct: boolean
           created_at?: string
           explanation?: string
           id?: string
+          practice_task_id?: string | null
           reasons?: string[]
-          task_id: string
+          score?: number | null
+          task_id?: string | null
           updated_at?: string
           worker_id: string
         }
         Update: {
+          attempt_number?: number
           choice?: string
           choice_correct?: boolean
           created_at?: string
           explanation?: string
           id?: string
+          practice_task_id?: string | null
           reasons?: string[]
-          task_id?: string
+          score?: number | null
+          task_id?: string | null
           updated_at?: string
           worker_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "worker_practice_attempts_practice_task_id_fkey"
+            columns: ["practice_task_id"]
+            isOneToOne: false
+            referencedRelation: "practice_tasks"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "worker_practice_attempts_task_id_fkey"
             columns: ["task_id"]

@@ -1,0 +1,76 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { computeProgress } from "./training-progress";
+
+export type LessonStep =
+  | { type: "learn"; title: string; body: string; list?: string[] }
+  | { type: "example"; title: string; prompt: string; response: string; note: string }
+  | { type: "check"; question: string; options: string[]; answer: number; explain: string }
+  | { type: "criteria"; title: string; items: { name: string; body: string }[] }
+  | { type: "practice"; task: string };
+
+const PATHWAY = "ai-evaluation-specialist";
+
+export const getTraining = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const sb = context.supabase;
+    const { data: p, error } = await sb.from("training_pathways").select("*").eq("slug", PATHWAY).single();
+    if (error || !p) throw new Error("Unable to load your training pathway.");
+    const { data: mods } = await sb.from("training_modules").select("id, position, title, description, is_available").eq("pathway_id", p.id).order("position");
+    const modIds = (mods ?? []).map((m) => m.id);
+    const { data: lessons } = modIds.length
+      ? await sb.from("training_lessons").select("id, module_id, position, slug, title, summary").in("module_id", modIds).order("position")
+      : { data: [] };
+    const { data: prog } = await sb.from("worker_lesson_progress").select("lesson_id").eq("worker_id", context.userId);
+    const completed = new Set((prog ?? []).map((r) => r.lesson_id));
+    const modules = (mods ?? []).map((m) => ({ ...m, lessons: (lessons ?? []).filter((l) => l.module_id === m.id).map((l) => ({ ...l, completed: completed.has(l.id) })) }));
+    const progress = computeProgress(modules, completed);
+    const next = (lessons ?? []).find((l) => l.id === progress.nextLessonId) ?? null;
+    return { pathway: p, modules, progress, nextLessonSlug: next?.slug ?? null };
+  });
+
+export const getLesson = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { slug: string }) => ({ slug: String(d.slug).slice(0, 100) }))
+  .handler(async ({ data, context }) => {
+    const sb = context.supabase;
+    const { data: l } = await sb.from("training_lessons").select("*, training_modules(position, title, is_available)").eq("slug", data.slug).maybeSingle();
+    if (!l || !l.training_modules?.is_available) return null;
+    const { data: siblings } = await sb.from("training_lessons").select("id, slug, position, title").eq("module_id", l.module_id).order("position");
+    const steps = l.content as unknown as LessonStep[];
+    const taskSlugs = steps.flatMap((s) => (s.type === "practice" ? [s.task] : []));
+    const { data: tasks } = taskSlugs.length
+      ? await sb.from("training_practice_tasks").select("id, slug, instructions, user_prompt, response_a, response_b, choice_options, reason_options").in("slug", taskSlugs)
+      : { data: [] };
+    const { data: done } = await sb.from("worker_lesson_progress").select("lesson_id").eq("worker_id", context.userId).eq("lesson_id", l.id);
+    return {
+      id: l.id, slug: l.slug, title: l.title, summary: l.summary, position: l.position,
+      module: l.training_modules, steps, completed: (done ?? []).length > 0,
+      siblings: siblings ?? [],
+      tasks: (tasks ?? []).map((t) => ({ ...t, choice_options: t.choice_options as { value: string; label: string }[], reason_options: t.reason_options as { value: string; label: string }[] })),
+    };
+  });
+
+export const completeLesson = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { lessonId: string }) => ({ lessonId: String(d.lessonId) }))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("worker_lesson_progress").upsert({ worker_id: context.userId, lesson_id: data.lessonId }, { onConflict: "worker_id,lesson_id", ignoreDuplicates: true });
+    if (error) throw new Error("Unable to save your progress.");
+    return { ok: true };
+  });
+
+export const submitPractice = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { taskId: string; choice: string; reasons: string[]; explanation: string }) => ({
+    taskId: String(d.taskId), choice: String(d.choice).slice(0, 20),
+    reasons: (Array.isArray(d.reasons) ? d.reasons : []).map(String).slice(0, 10),
+    explanation: String(d.explanation ?? "").slice(0, 2000),
+  }))
+  .handler(async ({ data, context }) => {
+    const { data: r, error } = await context.supabase.rpc("submit_practice_attempt", { _task_id: data.taskId, _choice: data.choice, _reasons: data.reasons, _explanation: data.explanation });
+    const row = r?.[0];
+    if (error || !row) throw new Error("Unable to submit your evaluation.");
+    return row;
+  });

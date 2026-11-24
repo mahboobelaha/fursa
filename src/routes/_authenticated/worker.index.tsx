@@ -5,12 +5,13 @@ import { workerProfileQuery } from "@/lib/worker-query";
 import { journeyStages } from "@/lib/worker-options";
 import { pageHead } from "@/lib/metadata";
 import { myVerificationQuery, STATUS_TEXT } from "@/lib/verification-query";
+import { trainingQuery } from "@/lib/training-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_authenticated/worker/")({
   head: () => pageHead("Worker home", "Your Fursa journey from verification to paid digital work."),
-  loader: ({ context }) => context.queryClient.ensureQueryData(myVerificationQuery),
+  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(myVerificationQuery), context.queryClient.ensureQueryData(trainingQuery)]),
   component: WorkerHome,
 });
 
@@ -20,14 +21,16 @@ function WorkerHome() {
   const { data: p } = useSuspenseQuery(workerProfileQuery);
   if (!p) return null;
   const { data: v } = useSuspenseQuery(myVerificationQuery);
+  const { data: t } = useSuspenseQuery(trainingQuery);
   const verified = v.status === "verified";
+  const lessonLink = t.nextLessonSlug ? <Link to="/worker/training/$lesson" params={{ lesson: t.nextLessonSlug }}>Continue Training</Link> : <Link to="/worker/training">View Training</Link>;
   const stages = journeyStages(p, v.status);
   const cards = [
     { icon: UserRound, title: "Profile", status: "completed", body: "Your private profile is complete." },
     verified
       ? { icon: ShieldCheck, title: "Verification", status: "completed", label: "Verified ✓", body: `Verified by ${v.organization}.` }
       : { icon: ShieldCheck, title: "Verification", status: "next", label: v.status === "not_submitted" ? undefined : STATUS_TEXT[v.status], body: v.status === "pending" ? `${v.organization} is reviewing your profile.` : "Get verified by a trusted Fursa partner.", action: <Button size="sm" asChild><Link to="/worker/verification">{v.status === "not_submitted" ? "Start Verification" : "View Verification"}</Link></Button> },
-    { icon: GraduationCap, title: "Training", status: verified ? "next" : "not-started", body: "AI Evaluation Specialist — learn the skills needed to evaluate and improve AI systems.", action: <Button size="sm" variant="outline" asChild><Link to="/worker/$section" params={{ section: "pathway" }}>View Pathway</Link></Button> },
+    { icon: GraduationCap, title: "Training", status: verified ? "next" : "not-started", body: "AI Evaluation Specialist — learn the skills needed to evaluate and improve AI systems.", action: <Button size="sm" variant="outline" asChild>{lessonLink}</Button> },
     { icon: ClipboardCheck, title: "Assessment", status: "locked", body: "Complete the required training to unlock your assessment." },
     { icon: Award, title: "Credential", status: "locked", body: "Earn a verified Fursa credential after demonstrating your skills." },
     { icon: BriefcaseBusiness, title: "Work", status: "locked", body: "Qualified workers can access paid opportunities matching their verified skills." },
@@ -84,10 +87,10 @@ function WorkerHome() {
         <article className="rounded-lg border border-border p-6">
           <h2 className="font-semibold">Your Current Pathway</h2>
           <p className="mt-4 text-lg font-medium">AI Evaluation Specialist</p>
-          <p className="text-sm text-muted-foreground mt-1">Status: Not started</p>
-          <div className="mt-4 h-2 rounded-full bg-secondary"><div className="h-2 w-0 rounded-full bg-primary" /></div>
-          <p className="text-xs text-muted-foreground mt-2">0% complete</p>
-          <Button size="sm" className="mt-5" asChild><Link to="/worker/$section" params={{ section: "pathway" }}>Explore Pathway <ArrowRight /></Link></Button>
+          <p className="text-sm text-muted-foreground mt-1">Module {t.progress.currentModulePosition} of {t.modules.length}</p>
+          <div className="mt-4 h-2 rounded-full bg-secondary"><div className="h-2 rounded-full bg-primary" style={{ width: `${t.progress.overall}%` }} /></div>
+          <p className="text-xs text-muted-foreground mt-2">Progress: {t.progress.overall}%</p>
+          <Button size="sm" className="mt-5" asChild>{lessonLink}</Button>
         </article>
         <article className="rounded-lg border border-border p-6">
           <h2 className="font-semibold">Credentials</h2>

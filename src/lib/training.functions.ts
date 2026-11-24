@@ -69,8 +69,17 @@ export const submitPractice = createServerFn({ method: "POST" })
     explanation: String(d.explanation ?? "").slice(0, 2000),
   }))
   .handler(async ({ data, context }) => {
-    const { data: r, error } = await context.supabase.rpc("submit_practice_attempt", { _task_id: data.taskId, _choice: data.choice, _reasons: data.reasons, _explanation: data.explanation });
-    const row = r?.[0];
-    if (error || !row) throw new Error("Unable to submit your evaluation.");
-    return row;
+    const { data: isWorker } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "worker" });
+    if (!isWorker) throw new Error("Only workers can submit practice");
+    const { data: profile } = await context.supabase.from("worker_profiles").select("user_id").eq("user_id", context.userId).maybeSingle();
+    if (!profile) throw new Error("Complete onboarding first");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: a } = await supabaseAdmin.from("training_practice_answers").select("*").eq("task_id", data.taskId).maybeSingle();
+    if (!a) throw new Error("Unknown task");
+    const ok = a.expected_choice === data.choice;
+    const { error } = await supabaseAdmin.from("worker_practice_attempts").insert({
+      worker_id: context.userId, task_id: data.taskId, choice: data.choice, reasons: data.reasons, explanation: data.explanation, choice_correct: ok,
+    });
+    if (error) throw new Error("Unable to submit your evaluation.");
+    return { choice_correct: ok, expected_choice: a.expected_choice, expected_reasons: a.expected_reasons, feedback: ok ? a.correct_feedback : a.incorrect_feedback, missed_issue: a.missed_issue };
   });

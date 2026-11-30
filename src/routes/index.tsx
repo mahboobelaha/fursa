@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react";
 import heroBg from "@/assets/fursa-hero-background.webp.asset.json";
 import closingBg from "@/assets/fursa-closing-background.webp.asset.json";
 import { pageHead } from "@/lib/metadata";
+import { JourneyShowcase } from "@/components/journey-showcase";
 
 export const Route = createFileRoute("/")({
   head: () =>
@@ -130,66 +131,7 @@ function Index() {
       <p style={{ margin: "0 0 18px", fontSize: "13px", letterSpacing: "2.4px", textTransform: "uppercase", color: "#1D5C44", fontWeight: "600" }}>Your next chapter starts here</p>
       <h2 style={{ margin: 0, fontWeight: "400", fontSize: "clamp(40px, 4.6vw, 64px)", lineHeight: "1.05", letterSpacing: "-0.03em" }}>Your skills. A clear path forward.</h2>
       <p style={{ margin: "18px 0 0", fontSize: "19px", color: "#5A665F" }}>More than learning. More than a job board. A bridge to real opportunity.</p>
-      <div style={{ marginTop: "64px", display: "flex", flexWrap: "wrap", gap: "64px", alignItems: "center" }}>
-      <div style={{ flex: "1 1 min(420px, 100%)", display: "flex", flexDirection: "column", borderLeft: "1px solid #DCDED8" }}>
-
-      <div style={{ padding: "20px 0 20px 32px", borderLeft: "2px solid #1D5C44", marginLeft: "-1px" }}>
-      <h3 style={{ margin: 0, fontWeight: "500", fontSize: "30px", letterSpacing: "-0.02em", color: "#101A15" }}>1.&#160;&#160;Learn</h3>
-      <p style={{ margin: "10px 0 0", fontSize: "16px", lineHeight: "1.55", color: "#5A665F", maxWidth: "440px" }}>Build essential AI skills and learn to use AI tools confidently in your everyday work.</p>
-      </div>
-
-      <div style={{ padding: "20px 0 20px 32px", borderLeft: "2px solid transparent", marginLeft: "-1px" }}>
-      <h3 style={{ margin: 0, fontWeight: "400", fontSize: "30px", letterSpacing: "-0.02em", color: "#9AA39E" }}>2.&#160;&#160;Prove your skills</h3>
-      <p style={{ margin: "10px 0 0", fontSize: "16px", lineHeight: "1.55", color: "#A3ABA6", maxWidth: "440px" }}>Take practical assessments and earn credentials verified by a trusted partner, without exposing your identity.</p>
-      </div>
-
-      <div style={{ padding: "20px 0 20px 32px", borderLeft: "2px solid transparent", marginLeft: "-1px" }}>
-      <h3 style={{ margin: 0, fontWeight: "400", fontSize: "30px", letterSpacing: "-0.02em", color: "#9AA39E" }}>3.&#160;&#160;Work</h3>
-      <p style={{ margin: "10px 0 0", fontSize: "16px", lineHeight: "1.55", color: "#A3ABA6", maxWidth: "440px" }}>Connect with opportunities that value your skills and expertise.</p>
-      </div>
-
-      <div style={{ padding: "20px 0 20px 32px", borderLeft: "2px solid transparent", marginLeft: "-1px" }}>
-      <h3 style={{ margin: 0, fontWeight: "400", fontSize: "30px", letterSpacing: "-0.02em", color: "#9AA39E" }}>4.&#160;&#160;Earn</h3>
-      <p style={{ margin: "10px 0 0", fontSize: "16px", lineHeight: "1.55", color: "#A3ABA6", maxWidth: "440px" }}>Get paid in Bitcoin to a wallet you control, with no bank account needed.</p>
-      </div>
-
-      </div>
-      <figure style={{ flex: "1 1 min(480px, 100%)", margin: 0, padding: "8px", borderRadius: "30px", background: "linear-gradient(135deg, #CFE3D6, #F2DDB2, #BFD9E6)" }}>
-      <svg role="img" aria-label="Painted scene of a lamp-lit desk with a laptop beside an arched window at night, mountains outside" viewBox="0 0 560 480" style={{ width: "100%", height: "auto", display: "block", borderRadius: "23px" }}>
-      <defs>
-      <linearGradient id="vRoom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#22433A" /><stop offset="1" stopColor="#16302A" /></linearGradient>
-      <linearGradient id="vNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#143656" /><stop offset=".7" stopColor="#3F6F92" /><stop offset="1" stopColor="#7E9DB3" /></linearGradient>
-      <radialGradient id="vLamp"><stop offset="0" stopColor="#FFE3A3" stopOpacity=".95" /><stop offset="1" stopColor="#FFE3A3" stopOpacity="0" /></radialGradient>
-      <filter id="vPaint"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="3" seed="2" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" /></filter>
-      <filter id="vGrain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" /><feColorMatrix type="saturate" values="0" /></filter>
-      </defs>
-      <rect width="560" height="480" fill="url(#vRoom)" />
-      <g filter="url(#vPaint)">
-      <path d="M190,320 L190,150 C190,95 230,58 280,58 C330,58 370,95 370,150 L370,320Z" fill="url(#vNight)" />
-      <circle cx="336" cy="112" r="15" fill="#F8E7BC" />
-      <path d="M190,292 L236,246 L276,270 L326,224 L370,256 L370,320 L190,320Z" fill="#2B4C5E" />
-      <path d="M190,306 L250,282 L300,296 L370,280 L370,320 L190,320Z" fill="#21404C" />
-      <path d="M190,150 C190,95 230,58 280,58 C330,58 370,95 370,150 L370,320 L190,320Z" fill="none" stroke="#D3A46A" strokeWidth="11" />
-      <line x1="280" y1="60" x2="280" y2="320" stroke="#D3A46A" strokeWidth="5" />
-      </g>
-      <circle cx="228" cy="96" r="1.6" fill="#FFF3D1" /><circle cx="318" cy="84" r="1.3" fill="#FFF3D1" /><circle cx="300" cy="140" r="1.4" fill="#FFF3D1" /><circle cx="244" cy="160" r="1.1" fill="#FFF3D1" />
-      <circle cx="138" cy="292" r="180" fill="url(#vLamp)" />
-      <g filter="url(#vPaint)">
-      <rect x="0" y="366" width="560" height="114" fill="#83573A" />
-      <rect x="0" y="362" width="560" height="9" fill="#A57048" />
-      <path d="M118,362 L130,244 L146,244 L158,362Z" fill="#355A47" />
-      <path d="M100,244 L176,244 L159,198 L117,198Z" fill="#F5D89A" />
-      <path d="M226,362 L248,332 L372,332 L396,362Z" fill="#DCD6C8" />
-      <rect x="256" y="282" width="110" height="52" rx="5" fill="#ECE7DB" />
-      <rect x="262" y="288" width="98" height="40" rx="3" fill="#A9DDCB" />
-      <path d="M420,362 C432,334 452,334 474,362Z" fill="#EFE7D4" />
-      <path d="M474,362 L480,326 L492,326 L496,362Z" fill="#C0714A" />
-      <path d="M486,326 C474,302 478,284 487,276 C494,292 498,308 486,326Z" fill="#6FA25C" />
-      </g>
-      <rect width="560" height="480" filter="url(#vGrain)" opacity=".08" style={{ mixBlendMode: "overlay" }} />
-      </svg>
-      </figure>
-      </div>
+      <JourneyShowcase />
       </div>
       </section>
 

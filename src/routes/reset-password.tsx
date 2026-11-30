@@ -48,7 +48,7 @@ function ResetPassword() {
     else setDone(true);
   }
   return (
-    <main className="auth-panel">
+    <main className="auth-panel fz-page">
       <p className="eyebrow">Account security</p>
       <h1 className="section-title mt-4">A fresh start.</h1>
       {!ready ? (

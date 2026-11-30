@@ -85,7 +85,7 @@ function Auth() {
     }
   }
   return (
-    <main className="auth-layout">
+    <main className="auth-layout fz-page">
       <aside className="auth-aside">
         <p className="eyebrow">Your next chapter</p>
         <h2 className="section-title mt-6 max-w-sm">

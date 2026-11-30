@@ -3,18 +3,14 @@ import { Menu, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/components/auth-provider";
+import { FzMark } from "@/components/fz-site";
 
 export function Brand() {
   return (
     <Link to="/" className="flex items-center gap-2.5" aria-label="Fursa home">
-      <span className="brand-symbol" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-        <i />
-      </span>
+      <FzMark size={24} />
       <span className="wordmark">
-        fursa<span className="text-primary">.</span>
+        fursa.
       </span>
     </Link>
   );
@@ -28,7 +24,7 @@ export function SiteHeader() {
       <div className="page-width flex h-full items-center justify-between gap-4">
         <Brand />
         <nav aria-label="Main navigation" className="desktop-nav flex items-center gap-8">
-          <Link to="/pathways" className="nav-link">
+          <Link to="/" hash="how" className="nav-link">
             How it works
           </Link>
           <Link to="/pathways" className="nav-link">

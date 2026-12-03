@@ -1,0 +1,2 @@
+UPDATE public.production_tasks SET rubric_dimensions = CASE WHEN position=1 THEN ARRAY['accuracy','instruction_following'] ELSE ARRAY['instruction_following','context','safety'] END WHERE opportunity_id IN (SELECT id FROM public.opportunities WHERE slug='ai-evaluation-stage-demo');
+UPDATE public.opportunities SET required_skills=ARRAY['AI response evaluation'], evaluation_criteria=ARRAY['Accuracy','Instruction Following','Context & Safety'] WHERE slug='ai-evaluation-stage-demo';

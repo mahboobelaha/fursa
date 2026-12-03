@@ -1,4 +1,11 @@
 # Fursa foundation
+## Employer employment journey
+- [ ] Organization profile and DCF approval queue with enforced publishing/engagement gates
+- [ ] Shared project drafts, preview, publishing, task authoring, capacity and deadline checks
+- [ ] Employer Home / Organization / Projects / Talent / Submissions / Payments navigation
+- [ ] Privacy-safe qualified talent, shared assignments and atomic employer review
+- [ ] Payment readiness and protected Lightning integration point; no simulated payments
+- [ ] Regression/security tests and live checks where access allows
 ## Training response regression
 - [x] Isolate answers and results between official practice tasks and lessons
 - [x] Keep demo feedback in its own stage and support replay without replacing earned credentials

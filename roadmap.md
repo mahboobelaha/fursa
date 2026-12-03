@@ -1,5 +1,6 @@
 # Fursa foundation
 ## DCF organizations management
+- [ ] Grant DCF administrator access to the existing account selected by the user
 - [ ] Searchable organization directory, status filters, project and assignment counts, admin summaries
 - [ ] Organization detail with projects, private notes and decision history
 - [ ] Admin-only suspension/revocation and approval history; preserve compensation records

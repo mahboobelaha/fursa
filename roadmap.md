@@ -1,10 +1,11 @@
 # Fursa foundation
 ## DCF organizations management
-- [ ] Grant DCF administrator access to the existing account selected by the user
-- [ ] Searchable organization directory, status filters, project and assignment counts, admin summaries
-- [ ] Organization detail with projects, private notes and decision history
-- [ ] Admin-only suspension/revocation and approval history; preserve compensation records
-- [ ] Permission tests and preview checks; signed-in verification where access allows
+- [x] Grant DCF administrator access to the existing account selected by the user, preserving worker records
+- [x] Searchable organization directory, status filters, project and assignment counts, admin summaries
+- [x] Organization detail with projects, private notes and decision history
+- [x] Admin-only suspension/revocation and approval history; preserve compensation records
+- [x] Permission tests and preview checks: 78 tests passed, database privileges and RLS checked, desktop/mobile sign-in gates checked
+- [ ] Signed-in directory, notes and decision readback — blocked: managed browser sign-in is unavailable for external Supabase
 ## Employer employment journey
 - [x] Organization profile and DCF approval queue with enforced publishing/engagement gates
 - [x] Shared project drafts, preview, publishing, task authoring, capacity and deadline checks
@@ -13,7 +14,7 @@
 - [x] Payment readiness and protected Lightning integration point; no simulated payments
 - [x] Regression/security checks: 58 tests pass, database grants and RLS checked, desktop/mobile sign-in gates checked, preview builds OK
 - [ ] Signed-in employment transaction verification — blocked: managed sign-in is unavailable for external Supabase.
-- [ ] DCF live organization approval — blocked: no account currently has the operator-assigned admin role.
+- [ ] DCF live organization approval — blocked: managed browser sign-in is unavailable for external Supabase; user-selected administrator access is now assigned.
 - [ ] Actual Lightning payments — blocked: payment provider not connected; confirmed settlement and duplicate guards are prepared.
 ## Training response regression
 - [x] Isolate answers and results between official practice tasks and lessons

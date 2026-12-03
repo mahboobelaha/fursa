@@ -20,7 +20,7 @@ export const saveOrganization = createServerFn({ method: "POST" }).middleware([r
     const { data: v, error: readError } = await db.from("employer_verifications").select("verification_status").eq("employer_id", context.userId).maybeSingle();
     if (readError) throw new Error("Could not check organization status.");
     if (v?.verification_status === "verified" || v?.verification_status === "pending") throw new Error("Organization details cannot change while verified or awaiting review.");
-    const { error } = await db.from("employer_organizations").upsert({ ...data, employer_id: context.userId });
+    const { error } = await db.rpc("save_employer_organization", { _employer: context.userId, _profile: data });
     if (error) throw new Error("Could not save your organization.");
     return { ok: true };
   });
@@ -49,8 +49,8 @@ export const reviewOrganization = createServerFn({ method: "POST" }).middleware(
     const { data: role } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (!role) throw new Error("Admin access required.");
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
-    const { data: updated, error } = await db.from("employer_verifications").update({ verification_status: data.status, feedback: data.feedback, verified_at: data.status === "verified" ? new Date().toISOString() : null, reviewed_by: context.userId }).eq("employer_id", data.employerId).in("verification_status", ["pending", "verified"]).select("employer_id");
-    if (error || !updated?.length) throw new Error("No organization awaiting review.");
+    const { error } = await db.rpc("review_employer_organization", { _admin: context.userId, _employer: data.employerId, _status: data.status, _feedback: data.feedback });
+    if (error) throw new Error("No organization awaiting review.");
     return { ok: true };
   });
 export const listEmployerProjects = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
@@ -67,7 +67,8 @@ export const getEmployerProject = createServerFn({ method: "GET" }).middleware([
     const { data: p, error } = await context.supabase.from("opportunities").select("*").eq("id", data.id).eq("employer_id", context.userId).maybeSingle();
     if (error || !p) throw new Error("Project not found.");
     const tasks = await readAll(db, "production_tasks", "id,title,user_prompt,response_a,response_b,position", q => q.eq("opportunity_id", p.id).order("position"));
-    const assignments = await readAll(db, "project_assignments", "id,worker_id,status,submitted_at", q => q.eq("opportunity_id", p.id));
+    const { data: verification } = await context.supabase.from("employer_verifications").select("verification_status").eq("employer_id", context.userId).maybeSingle();
+    const assignments = verification?.verification_status === "verified" ? await readAll(db, "project_assignments", "id,worker_id,status,submitted_at", q => q.eq("opportunity_id", p.id)) : [];
     const workers = await safeWorkers(db, [...new Set(assignments.map(a => a.worker_id as string))]);
     return { ...p, tasks, assignments: assignments.map(a => ({ id: a.id, status: a.status, submittedAt: a.submitted_at, worker: workers.get(a.worker_id)?.name ?? "Worker" })) };
   });
@@ -76,7 +77,7 @@ export const saveEmployerProject = createServerFn({ method: "POST" }).middleware
     const { employerAccess } = await import("./employer-access.server");
     const db = await employerAccess(context);
     const { tasks, id, ...project } = data;
-    const { data: pid, error } = await db.rpc("save_employer_project", { _employer: context.userId, _id: id, _project: project, _tasks: tasks });
+    const { data: pid, error } = await db.rpc("save_employer_project", { _employer: context.userId, _id: id ?? "00000000-0000-0000-0000-000000000000", _project: project, _tasks: tasks });
     if (error || !pid) throw new Error("Could not save this draft. Only your own unpublished projects can be edited.");
     return { id: pid };
   });

@@ -56,22 +56,29 @@ export const getPassport = createServerFn({ method: "GET" })
 export const listOpportunities = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await requireRole(context, "worker");
     const f = await workerFacts(context);
     const input = factsInput(f);
     const { data: opps } = await context.supabase.from("opportunities").select(OPP_COLS).eq("status", "open").order("created_at");
     const { data: assigns } = await context.supabase.from("project_assignments").select("id, opportunity_id, status").eq("worker_id", context.userId);
-    return (opps ?? []).map((o: any) => ({ ...o, check: checkRequirements(o, input), assignment: (assigns ?? []).find((a: any) => a.opportunity_id === o.id) ?? null }));
+    const { readAll } = await import("./employer-access.server");
+    const db = await admin();
+    const taken = opps?.length ? await readAll(db, "project_assignments", "id,opportunity_id", q => q.in("opportunity_id", opps.map(o => o.id)).order("id")) : [];
+    return (opps ?? []).map((o: any) => ({ ...o, remaining: Math.max(0, o.assignment_capacity - taken.filter(a => a.opportunity_id === o.id).length), check: checkRequirements(o, input), assignment: (assigns ?? []).find((a: any) => a.opportunity_id === o.id) ?? null }));
   });
 
 export const getOpportunity = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { slug: string }) => ({ slug: String(d.slug) }))
   .handler(async ({ data, context }) => {
+    await requireRole(context, "worker");
     const { data: o } = await context.supabase.from("opportunities").select(OPP_COLS).eq("slug", data.slug).maybeSingle();
     if (!o) throw new Error("Opportunity not found");
     const f = await workerFacts(context);
     const { data: a } = await context.supabase.from("project_assignments").select("id, status").eq("worker_id", context.userId).eq("opportunity_id", o.id).maybeSingle();
-    return { ...o, check: checkRequirements(o, factsInput(f)), assignment: a ?? null };
+    const db = await admin();
+    const { count } = await db.from("project_assignments").select("id", { count: "exact", head: true }).eq("opportunity_id", o.id);
+    return { ...o, remaining: Math.max(0, o.assignment_capacity - (count ?? 0)), check: checkRequirements(o, factsInput(f)), assignment: a ?? null };
   });
 
 export const acceptProject = createServerFn({ method: "POST" })

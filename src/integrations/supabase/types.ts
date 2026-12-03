@@ -1522,6 +1522,15 @@ export type Database = {
         Args: { _employer: string; _id: string }
         Returns: undefined
       }
+      review_employer_organization: {
+        Args: {
+          _admin: string
+          _employer: string
+          _feedback: string
+          _status: string
+        }
+        Returns: undefined
+      }
       review_project_assignment: {
         Args: {
           _decision: string
@@ -1534,6 +1543,10 @@ export type Database = {
       }
       review_verification: {
         Args: { _note: string; _status: string; _worker_id: string }
+        Returns: undefined
+      }
+      save_employer_organization: {
+        Args: { _employer: string; _profile: Json }
         Returns: undefined
       }
       save_employer_project: {

@@ -31,6 +31,7 @@ export const getEmployerDashboard = createServerFn({ method: "GET" })
     const { data: v } = await context.supabase.from("employer_verifications").select("verification_status").eq("employer_id", context.userId).maybeSingle();
     if (v?.verification_status !== "verified") return { stats: { active: 0, pending: 0, approved: 0, paymentsPending: 0, workers: 0, paymentsCompleted: 0 }, items: [] };
     const sb = await admin();
+    const { count: activeProjects } = await context.supabase.from("opportunities").select("id", { count: "exact", head: true }).eq("employer_id", context.userId).eq("status", "open");
     const oppIds = await employerOpportunityIds(sb, context.userId);
     if (!oppIds.length) return { stats: { active: 0, pending: 0, approved: 0, paymentsPending: 0, workers: 0, paymentsCompleted: 0 }, items: [] };
     const { data: as } = await sb.from("project_assignments").select("id, status, worker_id, submitted_at, approved_at, opportunity_id, agreed_payment_sats, opportunities(title, payment_sats, is_demo)").in("opportunity_id", oppIds).order("submitted_at", { ascending: false });
@@ -51,7 +52,7 @@ export const getEmployerDashboard = createServerFn({ method: "GET" })
     });
     return {
       stats: {
-        active: new Set(items.filter((i) => i.status !== "paid").map((i) => i.project)).size,
+        active: activeProjects ?? 0,
         pending: items.filter((i) => i.status === "submitted").length,
         approved: items.filter((i) => i.status === "approved" || i.status === "paid").length,
         paymentsPending: items.filter((i) => i.paymentStatus === "ready" || i.paymentStatus === "processing").length,

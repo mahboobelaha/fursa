@@ -7,6 +7,7 @@ import {
   type ProjectInput,
 } from "./employer-rules";
 import { checkRequirements } from "./opportunity-requirements";
+import { organizationCounts, organizationReviewSchema, type AdminOrganization, type OrganizationProject, type OrganizationAssignment } from "./admin-organization-rules";
 
 export const getOrganization = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -73,28 +74,21 @@ export const listOrganizationsAdmin = createServerFn({ method: "GET" })
     });
     if (!role) throw new Error("Admin access required.");
     const { readAll } = await import("./employer-access.server");
-    const [orgs, vs] = await Promise.all([
+    const [orgs, vs, projects, assignments] = await Promise.all([
       readAll(context.supabase, "employer_organizations", "*"),
       readAll(context.supabase, "employer_verifications", "*"),
+      readAll(context.supabase, "opportunities", "id,employer_id,title,status,is_demo,payment_sats,created_at,submission_deadline"),
+      readAll(context.supabase, "project_assignments", "opportunity_id,status"),
     ]);
-    return orgs.map((org) => ({
+    return orgs.map((org): AdminOrganization => ({
       ...org,
       verification: vs.find((v) => v.employer_id === org.employer_id) ?? null,
+      ...organizationCounts(projects.filter((p) => p.employer_id === org.employer_id) as OrganizationProject[], assignments as OrganizationAssignment[]),
     }));
   });
 export const reviewOrganization = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { employerId: string; status: string; feedback: string }) => {
-    if (!["verified", "needs_more_info", "rejected"].includes(d.status))
-      throw new Error("Invalid review status.");
-    if (d.status !== "verified" && d.feedback.trim().length < 10)
-      throw new Error("Provide feedback explaining the decision.");
-    return {
-      employerId: String(d.employerId),
-      status: d.status,
-      feedback: d.feedback.trim().slice(0, 2000),
-    };
-  })
+  .inputValidator((d: unknown) => organizationReviewSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { data: role } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -102,13 +96,15 @@ export const reviewOrganization = createServerFn({ method: "POST" })
     });
     if (!role) throw new Error("Admin access required.");
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
-    const { error } = await db.rpc("review_employer_organization", {
+    const { error } = await db.rpc("admin_review_organization", {
       _admin: context.userId,
       _employer: data.employerId,
       _status: data.status,
       _feedback: data.feedback,
+      _internal_note: data.internalNote,
+      _expected_status: data.expectedStatus,
     });
-    if (error) throw new Error("No organization awaiting review.");
+    if (error) throw new Error("Could not save the decision. The organization status may have changed; reload and try again.");
     return { ok: true };
   });
 export const listEmployerProjects = createServerFn({ method: "GET" })

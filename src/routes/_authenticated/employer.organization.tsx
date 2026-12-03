@@ -38,7 +38,7 @@ function OrganizationPage() {
   const submit = useServerFn(submitOrganization);
   const qc = useQueryClient();
   const status = data.verification?.verification_status ?? "not_submitted";
-  const locked = status === "verified" || status === "pending";
+  const locked = ["verified", "pending", "suspended", "revoked"].includes(status);
   async function act(send: boolean) {
     setBusy(true);
     setError("");
@@ -67,6 +67,7 @@ function OrganizationPage() {
         <h1 className="section-title mt-2">A trusted partnership.</h1>
       </header>
       <OrganizationStatusBadge status={status} />
+      {["suspended", "revoked"].includes(status) && <p className="text-sm text-muted-foreground">DCF review is required before new projects or assignments can be created. Existing compensation and payment records remain unchanged.</p>}
       {data.verification?.feedback && (
         <p className="border-l-2 border-primary bg-secondary p-4 text-sm">
           DCF feedback: {data.verification.feedback}

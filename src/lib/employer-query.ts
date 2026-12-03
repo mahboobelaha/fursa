@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+import { getOrganizationAdmin } from "./admin-organizations.functions";
 import {
   getOrganization,
   listEmployerProjects,
@@ -27,4 +28,8 @@ export const talentQuery = (projectId: string) =>
 export const organizationsAdminQuery = queryOptions({
   queryKey: ["admin", "organizations"],
   queryFn: () => listOrganizationsAdmin(),
+});
+export const organizationAdminQuery = (employerId: string) => queryOptions({
+  queryKey: ["admin", "organizations", employerId],
+  queryFn: () => getOrganizationAdmin({ data: { employerId } }),
 });

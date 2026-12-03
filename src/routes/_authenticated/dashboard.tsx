@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { accountQuery } from "@/lib/account-query";
 import { pageHead } from "@/lib/metadata";
 import { Button } from "@/components/ui/button";
+import { organizationsAdminQuery } from "@/lib/employer-query";
+import { AdminOrganizationSummary } from "@/components/employer/admin-organization-summary";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () =>
@@ -17,6 +19,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
     const account = await context.queryClient.ensureQueryData(accountQuery);
     if (account.role === "worker") throw redirect({ to: "/worker" });
     if (account.role === "employer") throw redirect({ to: "/employer" });
+    if (account.role === "admin") await context.queryClient.ensureQueryData(organizationsAdminQuery);
   },
   component: Dashboard,
 });
@@ -97,10 +100,11 @@ function Dashboard() {
                 <Button asChild><Link to="/admin/verification">Open verification queue</Link></Button>
                 <Button variant="outline" asChild><Link to="/admin/training">Training performance</Link></Button>
                 <Button variant="outline" asChild><Link to="/admin/work">Project submissions</Link></Button>
-                <Button variant="outline" asChild><Link to="/admin/organizations">Organization approvals</Link></Button>
+                <Button variant="outline" asChild><Link to="/admin/organizations">Organizations & employers</Link></Button>
               </div>
             )}
           </div>
+          {role === "admin" && <OrganizationSummary />}
           <div className="border-t border-border py-8 flex items-start gap-4">
             <LockKeyhole size={22} className="text-primary" />
             <div>
@@ -121,4 +125,8 @@ function Dashboard() {
       )}
     </main>
   );
+}
+function OrganizationSummary() {
+  const { data } = useSuspenseQuery(organizationsAdminQuery);
+  return <section className="pb-8" aria-label="Organizations summary"><AdminOrganizationSummary organizations={data} /></section>;
 }

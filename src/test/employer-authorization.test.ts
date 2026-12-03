@@ -47,7 +47,9 @@ import {
   publishEmployerProject,
   reviewOrganization,
   discoverTalent,
+  listOrganizationsAdmin,
 } from "@/lib/employer.functions";
+import { addOrganizationNote, getOrganizationAdmin } from "@/lib/admin-organizations.functions";
 import { requestWorkerPayment } from "@/lib/review.functions";
 const context = {
   userId: "11111111-1111-4111-8111-111111111111",
@@ -118,9 +120,36 @@ describe("employer endpoint authorization", () => {
   });
   it("blocks employers from approving their own organization", async () => {
     await expect(
-      invoke(reviewOrganization, { employerId: context.userId, status: "verified", feedback: "" }),
+      invoke(reviewOrganization, { employerId: context.userId, status: "verified", expectedStatus: "pending", feedback: "" }),
     ).rejects.toThrow("Admin access");
     expect(state.rpc).not.toHaveBeenCalled();
+  });
+  it.each(["worker", "employer"])("blocks %s from organization directory and private history", async (role) => {
+    state.role = role;
+    await expect(invoke(listOrganizationsAdmin, undefined)).rejects.toThrow("Admin access");
+    await expect(invoke(getOrganizationAdmin, { employerId: context.userId })).rejects.toThrow("Admin access");
+    await expect(invoke(addOrganizationNote, { employerId: context.userId, note: "Private DCF note" })).rejects.toThrow("Admin access");
+    expect(state.rpc).not.toHaveBeenCalled();
+  });
+  it("records admin suspension, private notes and expected prior status in one transaction", async () => {
+    state.role = "admin";
+    await invoke(reviewOrganization, { employerId: context.userId, status: "suspended", expectedStatus: "verified", feedback: "Additional DCF review required", internalNote: "Private supporting findings" });
+    expect(state.rpc).toHaveBeenCalledWith("admin_review_organization", {
+      _admin: context.userId, _employer: context.userId, _status: "suspended", _expected_status: "verified", _feedback: "Additional DCF review required", _internal_note: "Private supporting findings",
+    });
+    expect(state.writes).not.toHaveBeenCalled();
+  });
+  it("adds a private note under the authenticated administrator identity", async () => {
+    state.role = "admin";
+    await invoke(addOrganizationNote, { employerId: context.userId, note: "Private DCF finding" });
+    expect(state.rpc).toHaveBeenCalledWith("add_organization_review_note", { _admin: context.userId, _employer: context.userId, _note: "Private DCF finding" });
+  });
+  it.each(["suspended", "revoked", "rejected"])("blocks %s employers from new publishing and talent engagement", async (status) => {
+    state.status = status;
+    await expect(invoke(publishEmployerProject, { id: "project" })).rejects.toThrow("DCF organization approval");
+    await expect(invoke(discoverTalent, { projectId: "project" })).rejects.toThrow("DCF organization approval");
+    expect(state.rpc).not.toHaveBeenCalled();
+    expect(state.writes).not.toHaveBeenCalled();
   });
   it("never marks a payment processing or paid when Lightning is not connected", async () => {
     state.status = "verified";

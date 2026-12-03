@@ -393,6 +393,64 @@ export type Database = {
           },
         ]
       }
+      organization_review_history: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          employer_id: string
+          entry_type: string
+          feedback: string
+          id: string
+          internal_note: string
+          organization_snapshot: Json | null
+          previous_status: string | null
+          updated_at: string
+          verification_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          employer_id: string
+          entry_type: string
+          feedback?: string
+          id?: string
+          internal_note?: string
+          organization_snapshot?: Json | null
+          previous_status?: string | null
+          updated_at?: string
+          verification_status: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          employer_id?: string
+          entry_type?: string
+          feedback?: string
+          id?: string
+          internal_note?: string
+          organization_snapshot?: Json | null
+          previous_status?: string | null
+          updated_at?: string
+          verification_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_review_history_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_review_history_employer_id_fkey"
+            columns: ["employer_id"]
+            isOneToOne: false
+            referencedRelation: "employer_organizations"
+            referencedColumns: ["employer_id"]
+          },
+        ]
+      }
       practice_task_reference_answers: {
         Row: {
           acceptable_alternatives: string[]
@@ -1475,6 +1533,21 @@ export type Database = {
       accept_project_assignment: {
         Args: { _opportunity: string; _worker: string }
         Returns: string
+      }
+      add_organization_review_note: {
+        Args: { _admin: string; _employer: string; _note: string }
+        Returns: undefined
+      }
+      admin_review_organization: {
+        Args: {
+          _admin: string
+          _employer: string
+          _expected_status: string
+          _feedback: string
+          _internal_note: string
+          _status: string
+        }
+        Returns: undefined
       }
       begin_project_payment: {
         Args: { _assignment: string; _employer: string }

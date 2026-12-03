@@ -7,6 +7,8 @@ export const ORGANIZATION_STATUS = {
   verified: "Verified by Digital Citizen Fund",
   needs_more_info: "More information required",
   rejected: "Rejected",
+  suspended: "Suspended",
+  revoked: "Verification revoked",
 } as const;
 export type OrganizationStatus = keyof typeof ORGANIZATION_STATUS;
 export const organizationSchema = z.object({

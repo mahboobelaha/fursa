@@ -1,4 +1,9 @@
 # Fursa foundation
+## DCF organizations management
+- [ ] Searchable organization directory, status filters, project and assignment counts, admin summaries
+- [ ] Organization detail with projects, private notes and decision history
+- [ ] Admin-only suspension/revocation and approval history; preserve compensation records
+- [ ] Permission tests and preview checks; signed-in verification where access allows
 ## Employer employment journey
 - [x] Organization profile and DCF approval queue with enforced publishing/engagement gates
 - [x] Shared project drafts, preview, publishing, task authoring, capacity and deadline checks

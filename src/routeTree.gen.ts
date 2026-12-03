@@ -36,8 +36,11 @@ import { Route as AuthenticatedWorkerPracticeIndexRouteImport } from './routes/_
 import { Route as AuthenticatedWorkerPracticeTaskRouteImport } from './routes/_authenticated/worker.practice.$task'
 import { Route as AuthenticatedWorkerTrainingIndexRouteImport } from './routes/_authenticated/worker.training.index'
 import { Route as AuthenticatedWorkerTrainingLessonRouteImport } from './routes/_authenticated/worker.training.$lesson'
+import { Route as AuthenticatedWorkerTrainingDemoRouteImport } from './routes/_authenticated/worker.training.demo'
 import { Route as AuthenticatedWorkerWorkIndexRouteImport } from './routes/_authenticated/worker.work.index'
 import { Route as AuthenticatedWorkerWorkAssignmentRouteImport } from './routes/_authenticated/worker.work.$assignment'
+import { Route as AuthenticatedWorkerTrainingDemoIndexRouteImport } from './routes/_authenticated/worker.training.demo.index'
+import { Route as AuthenticatedWorkerTrainingDemoTrackRouteImport } from './routes/_authenticated/worker.training.demo.$track'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -189,6 +192,12 @@ const AuthenticatedWorkerTrainingLessonRoute =
     path: '/training/$lesson',
     getParentRoute: () => AuthenticatedWorkerRoute,
   } as any)
+const AuthenticatedWorkerTrainingDemoRoute =
+  AuthenticatedWorkerTrainingDemoRouteImport.update({
+    id: '/training/demo',
+    path: '/training/demo',
+    getParentRoute: () => AuthenticatedWorkerRoute,
+  } as any)
 const AuthenticatedWorkerWorkIndexRoute =
   AuthenticatedWorkerWorkIndexRouteImport.update({
     id: '/work/',
@@ -200,6 +209,18 @@ const AuthenticatedWorkerWorkAssignmentRoute =
     id: '/work/$assignment',
     path: '/work/$assignment',
     getParentRoute: () => AuthenticatedWorkerRoute,
+  } as any)
+const AuthenticatedWorkerTrainingDemoIndexRoute =
+  AuthenticatedWorkerTrainingDemoIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedWorkerTrainingDemoRoute,
+  } as any)
+const AuthenticatedWorkerTrainingDemoTrackRoute =
+  AuthenticatedWorkerTrainingDemoTrackRouteImport.update({
+    id: '/$track',
+    path: '/$track',
+    getParentRoute: () => AuthenticatedWorkerTrainingDemoRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -226,11 +247,14 @@ export interface FileRoutesByFullPath {
   '/worker/opportunities/$slug': typeof AuthenticatedWorkerOpportunitiesSlugRoute
   '/worker/practice/$task': typeof AuthenticatedWorkerPracticeTaskRoute
   '/worker/training/$lesson': typeof AuthenticatedWorkerTrainingLessonRoute
+  '/worker/training/demo': typeof AuthenticatedWorkerTrainingDemoRouteWithChildren
   '/worker/work/$assignment': typeof AuthenticatedWorkerWorkAssignmentRoute
   '/worker/opportunities/': typeof AuthenticatedWorkerOpportunitiesIndexRoute
   '/worker/practice/': typeof AuthenticatedWorkerPracticeIndexRoute
   '/worker/training/': typeof AuthenticatedWorkerTrainingIndexRoute
   '/worker/work/': typeof AuthenticatedWorkerWorkIndexRoute
+  '/worker/training/demo/$track': typeof AuthenticatedWorkerTrainingDemoTrackRoute
+  '/worker/training/demo/': typeof AuthenticatedWorkerTrainingDemoIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -260,6 +284,8 @@ export interface FileRoutesByTo {
   '/worker/practice': typeof AuthenticatedWorkerPracticeIndexRoute
   '/worker/training': typeof AuthenticatedWorkerTrainingIndexRoute
   '/worker/work': typeof AuthenticatedWorkerWorkIndexRoute
+  '/worker/training/demo/$track': typeof AuthenticatedWorkerTrainingDemoTrackRoute
+  '/worker/training/demo': typeof AuthenticatedWorkerTrainingDemoIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -287,11 +313,14 @@ export interface FileRoutesById {
   '/_authenticated/worker/opportunities/$slug': typeof AuthenticatedWorkerOpportunitiesSlugRoute
   '/_authenticated/worker/practice/$task': typeof AuthenticatedWorkerPracticeTaskRoute
   '/_authenticated/worker/training/$lesson': typeof AuthenticatedWorkerTrainingLessonRoute
+  '/_authenticated/worker/training/demo': typeof AuthenticatedWorkerTrainingDemoRouteWithChildren
   '/_authenticated/worker/work/$assignment': typeof AuthenticatedWorkerWorkAssignmentRoute
   '/_authenticated/worker/opportunities/': typeof AuthenticatedWorkerOpportunitiesIndexRoute
   '/_authenticated/worker/practice/': typeof AuthenticatedWorkerPracticeIndexRoute
   '/_authenticated/worker/training/': typeof AuthenticatedWorkerTrainingIndexRoute
   '/_authenticated/worker/work/': typeof AuthenticatedWorkerWorkIndexRoute
+  '/_authenticated/worker/training/demo/$track': typeof AuthenticatedWorkerTrainingDemoTrackRoute
+  '/_authenticated/worker/training/demo/': typeof AuthenticatedWorkerTrainingDemoIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -319,11 +348,14 @@ export interface FileRouteTypes {
     | '/worker/opportunities/$slug'
     | '/worker/practice/$task'
     | '/worker/training/$lesson'
+    | '/worker/training/demo'
     | '/worker/work/$assignment'
     | '/worker/opportunities/'
     | '/worker/practice/'
     | '/worker/training/'
     | '/worker/work/'
+    | '/worker/training/demo/$track'
+    | '/worker/training/demo/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -353,6 +385,8 @@ export interface FileRouteTypes {
     | '/worker/practice'
     | '/worker/training'
     | '/worker/work'
+    | '/worker/training/demo/$track'
+    | '/worker/training/demo'
   id:
     | '__root__'
     | '/'
@@ -379,11 +413,14 @@ export interface FileRouteTypes {
     | '/_authenticated/worker/opportunities/$slug'
     | '/_authenticated/worker/practice/$task'
     | '/_authenticated/worker/training/$lesson'
+    | '/_authenticated/worker/training/demo'
     | '/_authenticated/worker/work/$assignment'
     | '/_authenticated/worker/opportunities/'
     | '/_authenticated/worker/practice/'
     | '/_authenticated/worker/training/'
     | '/_authenticated/worker/work/'
+    | '/_authenticated/worker/training/demo/$track'
+    | '/_authenticated/worker/training/demo/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -587,6 +624,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkerTrainingLessonRouteImport
       parentRoute: typeof AuthenticatedWorkerRoute
     }
+    '/_authenticated/worker/training/demo': {
+      id: '/_authenticated/worker/training/demo'
+      path: '/training/demo'
+      fullPath: '/worker/training/demo'
+      preLoaderRoute: typeof AuthenticatedWorkerTrainingDemoRouteImport
+      parentRoute: typeof AuthenticatedWorkerRoute
+    }
     '/_authenticated/worker/work/': {
       id: '/_authenticated/worker/work/'
       path: '/work'
@@ -601,8 +645,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkerWorkAssignmentRouteImport
       parentRoute: typeof AuthenticatedWorkerRoute
     }
+    '/_authenticated/worker/training/demo/': {
+      id: '/_authenticated/worker/training/demo/'
+      path: '/'
+      fullPath: '/worker/training/demo/'
+      preLoaderRoute: typeof AuthenticatedWorkerTrainingDemoIndexRouteImport
+      parentRoute: typeof AuthenticatedWorkerTrainingDemoRoute
+    }
+    '/_authenticated/worker/training/demo/$track': {
+      id: '/_authenticated/worker/training/demo/$track'
+      path: '/$track'
+      fullPath: '/worker/training/demo/$track'
+      preLoaderRoute: typeof AuthenticatedWorkerTrainingDemoTrackRouteImport
+      parentRoute: typeof AuthenticatedWorkerTrainingDemoRoute
+    }
   }
 }
+
+interface AuthenticatedWorkerTrainingDemoRouteChildren {
+  AuthenticatedWorkerTrainingDemoTrackRoute: typeof AuthenticatedWorkerTrainingDemoTrackRoute
+  AuthenticatedWorkerTrainingDemoIndexRoute: typeof AuthenticatedWorkerTrainingDemoIndexRoute
+}
+
+const AuthenticatedWorkerTrainingDemoRouteChildren: AuthenticatedWorkerTrainingDemoRouteChildren =
+  {
+    AuthenticatedWorkerTrainingDemoTrackRoute:
+      AuthenticatedWorkerTrainingDemoTrackRoute,
+    AuthenticatedWorkerTrainingDemoIndexRoute:
+      AuthenticatedWorkerTrainingDemoIndexRoute,
+  }
+
+const AuthenticatedWorkerTrainingDemoRouteWithChildren =
+  AuthenticatedWorkerTrainingDemoRoute._addFileChildren(
+    AuthenticatedWorkerTrainingDemoRouteChildren,
+  )
 
 interface AuthenticatedWorkerRouteChildren {
   AuthenticatedWorkerSectionRoute: typeof AuthenticatedWorkerSectionRoute
@@ -615,6 +691,7 @@ interface AuthenticatedWorkerRouteChildren {
   AuthenticatedWorkerOpportunitiesSlugRoute: typeof AuthenticatedWorkerOpportunitiesSlugRoute
   AuthenticatedWorkerPracticeTaskRoute: typeof AuthenticatedWorkerPracticeTaskRoute
   AuthenticatedWorkerTrainingLessonRoute: typeof AuthenticatedWorkerTrainingLessonRoute
+  AuthenticatedWorkerTrainingDemoRoute: typeof AuthenticatedWorkerTrainingDemoRouteWithChildren
   AuthenticatedWorkerWorkAssignmentRoute: typeof AuthenticatedWorkerWorkAssignmentRoute
   AuthenticatedWorkerOpportunitiesIndexRoute: typeof AuthenticatedWorkerOpportunitiesIndexRoute
   AuthenticatedWorkerPracticeIndexRoute: typeof AuthenticatedWorkerPracticeIndexRoute
@@ -636,6 +713,8 @@ const AuthenticatedWorkerRouteChildren: AuthenticatedWorkerRouteChildren = {
   AuthenticatedWorkerPracticeTaskRoute: AuthenticatedWorkerPracticeTaskRoute,
   AuthenticatedWorkerTrainingLessonRoute:
     AuthenticatedWorkerTrainingLessonRoute,
+  AuthenticatedWorkerTrainingDemoRoute:
+    AuthenticatedWorkerTrainingDemoRouteWithChildren,
   AuthenticatedWorkerWorkAssignmentRoute:
     AuthenticatedWorkerWorkAssignmentRoute,
   AuthenticatedWorkerOpportunitiesIndexRoute:

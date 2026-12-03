@@ -25,6 +25,7 @@ function Opportunities() {
       </header>
       {data.map((o) => (
         <article key={o.id} className={`rounded-lg border p-6 bg-card ${o.check.qualifies ? "border-primary" : "border-border"}`}>
+          {o.is_demo && <Badge variant="secondary" className="mb-3">Demonstration project</Badge>}
           <div className="flex flex-wrap items-start justify-between gap-3">
             <h2 className="text-xl font-semibold">{o.title}</h2>
             {o.check.qualifies ? <Badge className="gap-1"><Check size={12} />You qualify ✓</Badge> : <Badge variant="secondary" className="gap-1"><Lock size={12} />Locked</Badge>}
@@ -45,7 +46,7 @@ function Opportunities() {
             ))}
           </ul>
           {!o.check.qualifies && !o.check.requirements.find((r: Requirement) => r.key === "credential")?.met && (
-            <p className="mt-4 text-sm text-muted-foreground">Locked — Complete your AI Evaluation Specialist certification to qualify.</p>
+            <p className="mt-4 text-sm text-muted-foreground">{o.is_demo ? "Complete the AI Evaluation Specialist demo assessment to qualify." : "Locked — Complete your AI Evaluation Specialist certification to qualify."}</p>
           )}
           <Button className="mt-5" variant={o.check.qualifies ? "default" : "outline"} asChild>
             <Link to="/worker/opportunities/$slug" params={{ slug: o.slug }}>View Project</Link>

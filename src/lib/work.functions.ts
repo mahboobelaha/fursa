@@ -5,7 +5,7 @@ import { normalizeLightningAddress } from "./lightning";
 import { MIN_EXPLANATION } from "./evaluation-scoring";
 
 const PREFS = ["a", "b", "similar", "both_flawed"];
-const OPP_COLS = "id, slug, title, description, required_credential_slug, requires_verification, required_region, required_language, required_skills, evaluation_criteria, task_count, estimated_time, payment_sats, status";
+const OPP_COLS = "id, slug, title, description, required_credential_slug, requires_verification, required_region, required_language, required_skills, evaluation_criteria, task_count, estimated_time, payment_sats, status, is_demo";
 type Ctx = { supabase: any; userId: string };
 
 async function admin() {
@@ -21,7 +21,7 @@ async function workerFacts(c: Ctx) {
   const [{ data: p }, { data: v }, { data: creds }] = await Promise.all([
     c.supabase.from("worker_profiles").select("first_name, professional_display_name, country, preferred_language, other_languages, experience_areas, experience_description, skills, field_of_study, education_level").eq("user_id", c.userId).maybeSingle(),
     sb.from("worker_verifications").select("verification_status, organization_name, verified_at").eq("worker_id", c.userId).maybeSingle(),
-    c.supabase.from("worker_credentials").select("id, credential_slug, title, score, issued_at").eq("worker_id", c.userId),
+    c.supabase.from("worker_credentials").select("id, credential_slug, title, score, issued_at, is_demo, demonstrated_skills").eq("worker_id", c.userId),
   ]);
   return { profile: p, verification: v, credentials: creds ?? [] };
 }
@@ -44,7 +44,7 @@ export const getPassport = createServerFn({ method: "GET" })
       name: p ? (p.professional_display_name?.trim() || p.first_name) : "",
       verified: f.verification?.verification_status === "verified",
       organization: f.verification?.organization_name ?? "Digital Citizen Fund",
-      credentials: f.credentials.map((c: any) => ({ id: c.id as string, slug: c.credential_slug as string, title: c.title as string, score: c.score as number, issuedAt: c.issued_at as string })),
+      credentials: f.credentials.map((c: any) => ({ id: c.id as string, slug: c.credential_slug as string, title: c.title as string, score: c.score as number, issuedAt: c.issued_at as string, isDemo: c.is_demo as boolean, demonstratedSkills: c.demonstrated_skills as string[] })),
       background: p ? { areas: p.experience_areas as string[], description: (p.experience_description ?? "") as string, education: `${p.education_level} · ${p.field_of_study}` } : null,
       languages: p ? [p.preferred_language, ...(p.other_languages ?? [])] as string[] : [],
       region: p?.country ?? "",

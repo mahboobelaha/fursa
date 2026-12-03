@@ -12,7 +12,7 @@ export type OpportunityRules = {
 };
 export type Requirement = { key: string; label: string; met: boolean };
 
-const CREDENTIAL_LABELS: Record<string, string> = { "ai-evaluation-specialist": "Fursa Certified — AI Evaluation Specialist" };
+const CREDENTIAL_LABELS: Record<string, string> = { "ai-evaluation-specialist": "Fursa Certified — AI Evaluation Specialist", "ai-evaluation-specialist-demo": "AI Evaluation Specialist — Demo Credential", "ai-essentials-demo": "AI Essentials — Demo Completion Badge" };
 
 /** Exact, explainable requirement checks — no percentage matching. */
 export function checkRequirements(o: OpportunityRules, w: RequirementInput): { requirements: Requirement[]; met: number; total: number; qualifies: boolean } {

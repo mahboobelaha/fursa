@@ -11,7 +11,8 @@
 - [ ] Verify onboarding end to end signed in — blocked: browser sign-in unavailable for this external Supabase project.
 - Employer review, approval, revision, payment-ready, worker Lightning address (done)
 ## Hackathon demo
-- [ ] Separate demo academy and two interactive tracks
-- [ ] Persist private progress and assessment results; issue demo-only credentials
-- [ ] Skill Passport, demo journey and verified demo opportunity integration
-- [ ] Test grading, eligibility and signed-in flow
+- [x] Separate demo academy and two interactive tracks
+- [x] Persist private progress and assessment results; issue demo-only credentials
+- [x] Skill Passport, demo journey and verified demo opportunity integration
+- [x] Test grading, eligibility, existing work rules and signed-out access gate (36 tests passed)
+- [ ] Verify signed-in demo completion, passport readback and accepting work — blocked: managed sign-in cannot access this user-managed Supabase project.

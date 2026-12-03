@@ -8,10 +8,12 @@ import { myVerificationQuery, STATUS_TEXT } from "@/lib/verification-query";
 import { trainingQuery } from "@/lib/training-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { DemoJourney } from "@/components/demo-journey";
+import { demoAcademyQuery } from "@/lib/demo-query";
 
 export const Route = createFileRoute("/_authenticated/worker/")({
   head: () => pageHead("Worker home", "Your Fursa journey from verification to paid digital work."),
-  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(myVerificationQuery), context.queryClient.ensureQueryData(trainingQuery)]),
+  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(myVerificationQuery), context.queryClient.ensureQueryData(trainingQuery), context.queryClient.ensureQueryData(demoAcademyQuery)]),
   component: WorkerHome,
 });
 
@@ -44,6 +46,7 @@ function WorkerHome() {
         <p className="section-copy mt-3">Your pathway to digital work starts here.</p>
       </header>
 
+      <DemoJourney />
       <ol className="grid grid-cols-7 gap-2" aria-label="Your journey">
         {stages.map((s) => (
           <li key={s.key} className="text-center">

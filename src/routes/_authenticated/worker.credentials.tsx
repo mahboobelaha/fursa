@@ -56,6 +56,7 @@ function Passport() {
       </section>
 
       <section className="grid gap-4 md:grid-cols-2">
+        {(p.credentials as { id: string; isDemo: boolean; title: string; score: number; issuedAt: string; demonstratedSkills: string[] }[]).filter(c => c.isDemo).map(c => <article key={c.id} className="rounded-lg border border-border bg-card p-6 md:col-span-2"><Badge variant="secondary">Demonstration award · Demo projects only</Badge><h2 className="font-semibold text-lg mt-3">{c.title}</h2><dl className="grid gap-3 text-sm sm:grid-cols-2 mt-4"><Row k="Completion date" v={fmt(c.issuedAt)} /><Row k="Assessment result" v={`${c.score}% · Passed`} /></dl><div className="flex flex-wrap gap-2 mt-4">{c.demonstratedSkills.map(skill => <Badge key={skill} variant="secondary">{skill}</Badge>)}</div><Button variant="outline" asChild className="mt-4"><Link to="/worker/opportunities">View Eligible Opportunities</Link></Button></article>)}
         <article className="rounded-lg border border-border p-6">
           <h2 className="font-semibold">Professional background</h2>
           <p className="text-sm mt-3">{p.background?.areas.join(", ") || "—"}</p>

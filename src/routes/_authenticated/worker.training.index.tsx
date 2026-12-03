@@ -23,6 +23,7 @@ function TrainingPage() {
           <h1 className="section-title mt-3">{p.title}</h1>
           <p className="section-copy mt-3 max-w-2xl">{p.description}</p>
           <div className="mt-6 flex flex-wrap gap-3">
+            <Button asChild variant="outline"><Link to="/worker/training/demo">Demo Training <ArrowRight /></Link></Button>
             {nextLessonSlug && (
               <Button asChild><Link to="/worker/training/$lesson" params={{ lesson: nextLessonSlug }}>{progress.overall === 0 ? "Start Training" : "Continue Training"} <ArrowRight /></Link></Button>
             )}

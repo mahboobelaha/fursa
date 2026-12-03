@@ -37,6 +37,7 @@ function Detail() {
     <div className="py-10 space-y-8 max-w-3xl">
       <Link to="/worker/opportunities" className="text-sm text-muted-foreground">← Opportunities</Link>
       <header>
+        {o.is_demo && <Badge variant="secondary" className="mb-3">Demonstration project</Badge>}
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="section-title">{o.title}</h1>
           <Badge variant="secondary">{o.assignment ? ASSIGNMENT_LABEL[o.assignment.status as keyof typeof ASSIGNMENT_LABEL] : "Open"}</Badge>
@@ -63,7 +64,7 @@ function Detail() {
       ) : o.check.qualifies ? (
         <Button onClick={onAccept} disabled={busy}>{busy ? "Accepting…" : "Accept Project"}</Button>
       ) : (
-        <p className="text-sm text-muted-foreground">Locked — Complete your AI Evaluation Specialist certification to qualify.</p>
+        <p className="text-sm text-muted-foreground">{o.is_demo ? "Locked — Complete the demo assessment and DCF verification to qualify." : "Locked — Complete your AI Evaluation Specialist certification to qualify."}</p>
       )}
     </div>
   );

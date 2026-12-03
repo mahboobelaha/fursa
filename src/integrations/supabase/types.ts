@@ -29,6 +29,7 @@ export type Database = {
           worker_id: string
           written_reason: string
         }
+        ComputedFields: never
         Insert: {
           correct: boolean
           created_at?: string
@@ -95,6 +96,7 @@ export type Database = {
           updated_at: string
           worker_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -151,6 +153,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description: string
@@ -209,6 +212,7 @@ export type Database = {
           task_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           acceptable_alternatives?: string[]
           created_at?: string
@@ -259,6 +263,7 @@ export type Database = {
           updated_at: string
           user_prompt: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           context_passage?: string | null
@@ -320,6 +325,7 @@ export type Database = {
           updated_at: string
           user_prompt: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           context_passage?: string | null
@@ -369,6 +375,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string
@@ -401,6 +408,7 @@ export type Database = {
           updated_at: string
           worker_id: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string
           approved_at?: string | null
@@ -469,6 +477,7 @@ export type Database = {
           updated_at: string
           worker_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_sats: number
           approved_at?: string | null
@@ -531,6 +540,7 @@ export type Database = {
           worker_id: string
           written_reason: string
         }
+        ComputedFields: never
         Insert: {
           assignment_id: string
           created_at?: string
@@ -581,7 +591,7 @@ export type Database = {
       }
       training_lessons: {
         Row: {
-          content: Json
+          content: NonNullable<Json>
           created_at: string
           id: string
           module_id: string
@@ -591,8 +601,9 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           id?: string
           module_id: string
@@ -603,7 +614,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          content?: Json
+          content?: NonNullable<Json>
           created_at?: string
           id?: string
           module_id?: string
@@ -634,6 +645,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -676,6 +688,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           credential_title?: string
@@ -711,6 +724,7 @@ export type Database = {
           task_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           correct_feedback: string
           created_at?: string
@@ -743,25 +757,26 @@ export type Database = {
       }
       training_practice_tasks: {
         Row: {
-          choice_options: Json
+          choice_options: NonNullable<Json>
           created_at: string
           id: string
           instructions: string
           lesson_id: string
-          reason_options: Json
+          reason_options: NonNullable<Json>
           response_a: string
           response_b: string
           slug: string
           updated_at: string
           user_prompt: string
         }
+        ComputedFields: never
         Insert: {
-          choice_options?: Json
+          choice_options?: NonNullable<Json>
           created_at?: string
           id?: string
           instructions?: string
           lesson_id: string
-          reason_options?: Json
+          reason_options?: NonNullable<Json>
           response_a: string
           response_b: string
           slug: string
@@ -769,12 +784,12 @@ export type Database = {
           user_prompt: string
         }
         Update: {
-          choice_options?: Json
+          choice_options?: NonNullable<Json>
           created_at?: string
           id?: string
           instructions?: string
           lesson_id?: string
-          reason_options?: Json
+          reason_options?: NonNullable<Json>
           response_a?: string
           response_b?: string
           slug?: string
@@ -799,6 +814,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -827,6 +843,7 @@ export type Database = {
           updated_at: string
           worker_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           credential_slug: string
@@ -874,6 +891,7 @@ export type Database = {
           updated_at: string
           worker_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string
           created_at?: string
@@ -912,6 +930,7 @@ export type Database = {
           updated_at: string
           worker_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           lightning_address: string
@@ -949,6 +968,7 @@ export type Database = {
           updated_at: string
           worker_id: string
         }
+        ComputedFields: never
         Insert: {
           attempt_number?: number
           choice: string
@@ -1029,6 +1049,7 @@ export type Database = {
           weekly_hours: string
           work_interests: string[]
         }
+        ComputedFields: never
         Insert: {
           certifications?: string | null
           city_region?: string | null
@@ -1106,6 +1127,7 @@ export type Database = {
           verified_by: string | null
           worker_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           internal_notes?: string | null
@@ -1168,7 +1190,7 @@ export type Database = {
         Returns: boolean
       }
       my_verification: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           organization_name: string
           submitted_at: string
@@ -1195,7 +1217,10 @@ export type Database = {
           missed_issue: string
         }[]
       }
-      submit_verification: { Args: never; Returns: undefined }
+      submit_verification: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "worker" | "employer" | "admin"

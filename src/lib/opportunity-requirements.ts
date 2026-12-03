@@ -3,12 +3,14 @@ export type RequirementInput = {
   verified: boolean;
   country: string;
   languages: string[];
+  skills?: string[];
 };
 export type OpportunityRules = {
   required_credential_slug: string | null;
   requires_verification: boolean;
   required_region: string | null;
   required_language: string | null;
+  required_skills?: string[];
 };
 export type Requirement = { key: string; label: string; met: boolean };
 

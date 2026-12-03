@@ -209,8 +209,109 @@ export type Database = {
         }
         Relationships: []
       }
+      employer_organizations: {
+        Row: {
+          business_email: string
+          contact_person: string
+          country: string
+          created_at: string
+          description: string
+          employer_id: string
+          organization_name: string
+          organization_type: string
+          updated_at: string
+          website: string
+          work_types: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          business_email?: string
+          contact_person?: string
+          country?: string
+          created_at?: string
+          description?: string
+          employer_id: string
+          organization_name?: string
+          organization_type?: string
+          updated_at?: string
+          website?: string
+          work_types?: string[]
+        }
+        Update: {
+          business_email?: string
+          contact_person?: string
+          country?: string
+          created_at?: string
+          description?: string
+          employer_id?: string
+          organization_name?: string
+          organization_type?: string
+          updated_at?: string
+          website?: string
+          work_types?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employer_organizations_employer_id_fkey"
+            columns: ["employer_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employer_verifications: {
+        Row: {
+          created_at: string
+          employer_id: string
+          feedback: string
+          reviewed_by: string | null
+          submitted_at: string | null
+          updated_at: string
+          verification_status: string
+          verified_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          employer_id: string
+          feedback?: string
+          reviewed_by?: string | null
+          submitted_at?: string | null
+          updated_at?: string
+          verification_status?: string
+          verified_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          employer_id?: string
+          feedback?: string
+          reviewed_by?: string | null
+          submitted_at?: string | null
+          updated_at?: string
+          verification_status?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employer_verifications_employer_id_fkey"
+            columns: ["employer_id"]
+            isOneToOne: true
+            referencedRelation: "employer_organizations"
+            referencedColumns: ["employer_id"]
+          },
+          {
+            foreignKeyName: "employer_verifications_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       opportunities: {
         Row: {
+          assignment_capacity: number
           created_at: string
           description: string
           employer_id: string | null
@@ -226,12 +327,16 @@ export type Database = {
           requires_verification: boolean
           slug: string
           status: string
+          submission_deadline: string | null
           task_count: number
+          task_instructions: string
           title: string
           updated_at: string
+          work_category: string
         }
         ComputedFields: never
         Insert: {
+          assignment_capacity?: number
           created_at?: string
           description: string
           employer_id?: string | null
@@ -247,11 +352,15 @@ export type Database = {
           requires_verification?: boolean
           slug: string
           status?: string
+          submission_deadline?: string | null
           task_count: number
+          task_instructions?: string
           title: string
           updated_at?: string
+          work_category?: string
         }
         Update: {
+          assignment_capacity?: number
           created_at?: string
           description?: string
           employer_id?: string | null
@@ -267,9 +376,12 @@ export type Database = {
           requires_verification?: boolean
           slug?: string
           status?: string
+          submission_deadline?: string | null
           task_count?: number
+          task_instructions?: string
           title?: string
           updated_at?: string
+          work_category?: string
         }
         Relationships: [
           {
@@ -472,6 +584,7 @@ export type Database = {
       project_assignments: {
         Row: {
           accepted_at: string
+          agreed_payment_sats: number
           approved_at: string | null
           created_at: string
           employer_note: string | null
@@ -490,6 +603,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           accepted_at?: string
+          agreed_payment_sats: number
           approved_at?: string | null
           created_at?: string
           employer_note?: string | null
@@ -507,6 +621,7 @@ export type Database = {
         }
         Update: {
           accepted_at?: string
+          agreed_payment_sats?: number
           approved_at?: string | null
           created_at?: string
           employer_note?: string | null
@@ -1357,6 +1472,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_project_assignment: {
+        Args: { _opportunity: string; _worker: string }
+        Returns: string
+      }
+      confirm_project_payment: {
+        Args: {
+          _error: string
+          _payment: string
+          _provider: string
+          _receipt: string
+          _succeeded: boolean
+        }
+        Returns: undefined
+      }
       employer_worker_badge: {
         Args: { _worker_id: string }
         Returns: {
@@ -1381,9 +1510,27 @@ export type Database = {
           verified_at: string
         }[]
       }
+      publish_employer_project: {
+        Args: { _employer: string; _id: string }
+        Returns: undefined
+      }
+      review_project_assignment: {
+        Args: {
+          _decision: string
+          _employer: string
+          _id: string
+          _note: string
+          _rating: string
+        }
+        Returns: undefined
+      }
       review_verification: {
         Args: { _note: string; _status: string; _worker_id: string }
         Returns: undefined
+      }
+      save_employer_project: {
+        Args: { _employer: string; _id: string; _project: Json; _tasks: Json }
+        Returns: string
       }
       submit_practice_attempt: {
         Args: {

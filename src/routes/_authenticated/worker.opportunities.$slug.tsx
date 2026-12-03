@@ -48,6 +48,8 @@ function Detail() {
         <div><dt className="text-muted-foreground">Number of tasks</dt><dd className="font-medium">{o.task_count}</dd></div>
         <div><dt className="text-muted-foreground">Estimated time</dt><dd className="font-medium">{o.estimated_time}</dd></div>
         <div><dt className="text-muted-foreground">Payment</dt><dd className="font-medium">{o.payment_sats.toLocaleString()} sats</dd></div>
+        <div><dt className="text-muted-foreground">Available assignments</dt><dd>{o.assignment_capacity}</dd></div>
+        {o.submission_deadline && <div><dt className="text-muted-foreground">Submission deadline</dt><dd>{new Date(o.submission_deadline).toLocaleString()}</dd></div>}
       </dl>
       <section><h2 className="font-semibold">Required skills</h2><div className="mt-2 flex flex-wrap gap-2">{o.required_skills.map((s: string) => <Badge key={s} variant="outline">{s}</Badge>)}</div></section>
       <section><h2 className="font-semibold">Evaluation criteria</h2><div className="mt-2 flex flex-wrap gap-2">{o.evaluation_criteria.map((s: string) => <Badge key={s} variant="secondary">{s}</Badge>)}</div></section>

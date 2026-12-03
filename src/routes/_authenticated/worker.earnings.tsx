@@ -7,6 +7,7 @@ import { Zap } from "lucide-react";
 import { payoutQuery } from "@/lib/work-query";
 import { savePayoutSettings } from "@/lib/work.functions";
 import { normalizeLightningAddress } from "@/lib/lightning";
+import { PAYMENT_LABEL, type PaymentStatus } from "@/lib/opportunity-requirements";
 import { pageHead } from "@/lib/metadata";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -69,6 +70,11 @@ function Earnings() {
           </div>
         )}
         <p className="text-xs text-muted-foreground">Private: never shown to other workers.</p>
+      </section>
+      <section className="space-y-4">
+        <h2 className="font-semibold text-lg">Payment history</h2>
+        {!data.payments.length && <p className="text-sm text-muted-foreground">No approved payments yet.</p>}
+        <div className="divide-y divide-border">{data.payments.map(p => <div key={p.id} className="py-4 flex flex-wrap justify-between gap-3 text-sm"><div><p className="font-semibold">{p.amount_sats.toLocaleString()} sats</p><p className="text-muted-foreground mt-1">{p.paid_at ? new Date(p.paid_at).toLocaleDateString() : p.approved_at ? new Date(p.approved_at).toLocaleDateString() : "Awaiting approval"}</p></div><p>{PAYMENT_LABEL[p.payment_status as PaymentStatus]}</p></div>)}</div>
       </section>
     </div>
   );

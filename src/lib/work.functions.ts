@@ -5,7 +5,7 @@ import { normalizeLightningAddress } from "./lightning";
 import { MIN_EXPLANATION } from "./evaluation-scoring";
 
 const PREFS = ["a", "b", "similar", "both_flawed"];
-const OPP_COLS = "id, slug, title, description, required_credential_slug, requires_verification, required_region, required_language, required_skills, evaluation_criteria, task_count, estimated_time, payment_sats, status, is_demo";
+const OPP_COLS = "id, slug, title, description, required_credential_slug, requires_verification, required_region, required_language, required_skills, evaluation_criteria, task_count, estimated_time, payment_sats, status, is_demo, employer_id, assignment_capacity, submission_deadline";
 type Ctx = { supabase: any; userId: string };
 
 async function admin() {
@@ -31,6 +31,7 @@ function factsInput(f: Awaited<ReturnType<typeof workerFacts>>) {
     verified: f.verification?.verification_status === "verified",
     country: f.profile?.country ?? "",
     languages: f.profile ? [f.profile.preferred_language, ...(f.profile.other_languages ?? [])] : [],
+    skills: f.profile?.skills ?? [],
   };
 }
 
@@ -85,9 +86,9 @@ export const acceptProject = createServerFn({ method: "POST" })
     const sb = await admin();
     const { data: existing } = await sb.from("project_assignments").select("id").eq("worker_id", context.userId).eq("opportunity_id", o.id).maybeSingle();
     if (existing) return { assignmentId: existing.id as string };
-    const { data: row, error } = await sb.from("project_assignments").insert({ worker_id: context.userId, opportunity_id: o.id, status: "accepted" }).select("id").single();
-    if (error) throw new Error("Could not accept project.");
-    return { assignmentId: row.id as string };
+    const { data: assignmentId, error } = await sb.rpc("accept_project_assignment", { _worker: context.userId, _opportunity: o.id });
+    if (error || !assignmentId) throw new Error("Could not accept project. It may be full, past its deadline, or awaiting organization approval.");
+    return { assignmentId };
   });
 
 export const getAssignment = createServerFn({ method: "GET" })
@@ -95,7 +96,7 @@ export const getAssignment = createServerFn({ method: "GET" })
   .inputValidator((d: { id: string }) => ({ id: String(d.id) }))
   .handler(async ({ data, context }) => {
     const sb = context.supabase;
-    const { data: a } = await sb.from("project_assignments").select("id, status, accepted_at, submitted_at, opportunity_id, revision_feedback").eq("id", data.id).eq("worker_id", context.userId).maybeSingle();
+    const { data: a } = await sb.from("project_assignments").select("id, status, accepted_at, submitted_at, opportunity_id, revision_feedback, agreed_payment_sats").eq("id", data.id).eq("worker_id", context.userId).maybeSingle();
     if (!a) throw new Error("Assignment not found");
     const [{ data: o }, { data: tasks }, { data: resp }] = await Promise.all([
       sb.from("opportunities").select("title, payment_sats, task_count").eq("id", a.opportunity_id).single(),
@@ -103,7 +104,7 @@ export const getAssignment = createServerFn({ method: "GET" })
       sb.from("project_task_responses").select("task_id, selected_preference, selected_dimensions, written_reason").eq("assignment_id", a.id),
     ]);
     const byTask = new Map((resp ?? []).map((r: any) => [r.task_id, r]));
-    return { ...a, status: a.status as AssignmentStatus, revision_feedback: (a.revision_feedback ?? null) as string | null, opportunity: o,
+    return { ...a, status: a.status as AssignmentStatus, revision_feedback: (a.revision_feedback ?? null) as string | null, opportunity: o ? { ...o, payment_sats: a.agreed_payment_sats } : null,
       tasks: (tasks ?? []).map((t: any) => { const r: any = byTask.get(t.id); return { ...t, done: !!r, response: r ? { choice: r.selected_preference as string, dimensions: r.selected_dimensions as string[], explanation: r.written_reason as string } : null }; }) };
   });
 
@@ -156,7 +157,7 @@ export const listMyWork = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const sb = context.supabase;
-    const { data: as } = await sb.from("project_assignments").select("id, status, accepted_at, submitted_at, approved_at, opportunity_id, revision_feedback").eq("worker_id", context.userId).order("accepted_at", { ascending: false });
+    const { data: as } = await sb.from("project_assignments").select("id, status, accepted_at, submitted_at, approved_at, opportunity_id, revision_feedback, agreed_payment_sats").eq("worker_id", context.userId).order("accepted_at", { ascending: false });
     const ids = (as ?? []).map((a: any) => a.opportunity_id);
     const { data: opps } = ids.length ? await sb.from("opportunities").select("id, title, payment_sats").in("id", ids) : { data: [] };
     const { data: tasks } = ids.length ? await sb.from("production_tasks").select("id, opportunity_id").in("opportunity_id", ids).eq("active", true) : { data: [] };
@@ -164,7 +165,7 @@ export const listMyWork = createServerFn({ method: "GET" })
     const { data: pays } = await sb.from("project_payments").select("assignment_id, amount_sats, payment_status").eq("worker_id", context.userId);
     return (as ?? []).map((a: any) => {
       const o = (opps ?? []).find((x: any) => x.id === a.opportunity_id);
-      return { id: a.id as string, status: a.status as AssignmentStatus, title: o?.title ?? "Project", payment: o?.payment_sats ?? 0, submittedAt: a.submitted_at as string | null, feedback: (a.revision_feedback ?? null) as string | null,
+      return { id: a.id as string, status: a.status as AssignmentStatus, title: o?.title ?? "Project", payment: a.agreed_payment_sats ?? o?.payment_sats ?? 0, submittedAt: a.submitted_at as string | null, feedback: (a.revision_feedback ?? null) as string | null,
         paymentStatus: ((pays ?? []).find((p: any) => p.assignment_id === a.id)?.payment_status ?? null) as PaymentStatus | null,
         total: (tasks ?? []).filter((t: any) => t.opportunity_id === a.opportunity_id).length, done: (resp ?? []).filter((r: any) => r.assignment_id === a.id).length };
     });
@@ -194,9 +195,9 @@ export const getPayoutSettings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { data } = await context.supabase.from("worker_payout_settings").select("lightning_address").eq("worker_id", context.userId).maybeSingle();
-    const { data: pays } = await context.supabase.from("project_payments").select("amount_sats, payment_status").eq("worker_id", context.userId);
+    const { data: pays } = await context.supabase.from("project_payments").select("id, amount_sats, payment_status, approved_at, paid_at, assignment_id").eq("worker_id", context.userId).order("created_at", { ascending: false });
     const sum = (st: string) => (pays ?? []).filter((p: any) => p.payment_status === st).reduce((n: number, p: any) => n + p.amount_sats, 0);
-    return { lightningAddress: (data?.lightning_address ?? null) as string | null, ready: sum("ready") + sum("processing"), paid: sum("paid") };
+    return { lightningAddress: (data?.lightning_address ?? null) as string | null, ready: sum("ready") + sum("processing"), paid: sum("paid"), payments: pays ?? [] };
   });
 
 export const savePayoutSettings = createServerFn({ method: "POST" })

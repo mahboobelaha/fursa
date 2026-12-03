@@ -17,17 +17,27 @@ import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as PathwaysRouteImport } from './routes/pathways'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedEmployerRouteImport } from './routes/_authenticated/employer'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedWorkerRouteImport } from './routes/_authenticated/worker'
+import { Route as AuthenticatedAdminOrganizationsRouteImport } from './routes/_authenticated/admin.organizations'
 import { Route as AuthenticatedAdminTrainingRouteImport } from './routes/_authenticated/admin.training'
 import { Route as AuthenticatedAdminVerificationRouteImport } from './routes/_authenticated/admin.verification'
 import { Route as AuthenticatedAdminWorkRouteImport } from './routes/_authenticated/admin.work'
+import { Route as AuthenticatedEmployerIndexRouteImport } from './routes/_authenticated/employer.index'
+import { Route as AuthenticatedEmployerOrganizationRouteImport } from './routes/_authenticated/employer.organization'
+import { Route as AuthenticatedEmployerPaymentsRouteImport } from './routes/_authenticated/employer.payments'
+import { Route as AuthenticatedEmployerSubmissionsRouteImport } from './routes/_authenticated/employer.submissions'
+import { Route as AuthenticatedEmployerTalentRouteImport } from './routes/_authenticated/employer.talent'
 import { Route as AuthenticatedWorkerIndexRouteImport } from './routes/_authenticated/worker.index'
 import { Route as AuthenticatedWorkerSectionRouteImport } from './routes/_authenticated/worker.$section'
 import { Route as AuthenticatedWorkerCredentialsRouteImport } from './routes/_authenticated/worker.credentials'
 import { Route as AuthenticatedWorkerEarningsRouteImport } from './routes/_authenticated/worker.earnings'
 import { Route as AuthenticatedWorkerProfileRouteImport } from './routes/_authenticated/worker.profile'
 import { Route as AuthenticatedWorkerVerificationRouteImport } from './routes/_authenticated/worker.verification'
+import { Route as AuthenticatedEmployerProjectsIndexRouteImport } from './routes/_authenticated/employer.projects.index'
+import { Route as AuthenticatedEmployerProjectsIdRouteImport } from './routes/_authenticated/employer.projects.$id'
+import { Route as AuthenticatedEmployerProjectsNewRouteImport } from './routes/_authenticated/employer.projects.new'
 import { Route as AuthenticatedEmployerReviewIdRouteImport } from './routes/_authenticated/employer.review.$id'
 import { Route as AuthenticatedWorkerCheckpointSessionRouteImport } from './routes/_authenticated/worker.checkpoint.$session'
 import { Route as AuthenticatedWorkerOpportunitiesIndexRouteImport } from './routes/_authenticated/worker.opportunities.index'
@@ -39,6 +49,7 @@ import { Route as AuthenticatedWorkerTrainingLessonRouteImport } from './routes/
 import { Route as AuthenticatedWorkerTrainingDemoRouteImport } from './routes/_authenticated/worker.training.demo'
 import { Route as AuthenticatedWorkerWorkIndexRouteImport } from './routes/_authenticated/worker.work.index'
 import { Route as AuthenticatedWorkerWorkAssignmentRouteImport } from './routes/_authenticated/worker.work.$assignment'
+import { Route as AuthenticatedEmployerProjectsEditIdRouteImport } from './routes/_authenticated/employer.projects.edit.$id'
 import { Route as AuthenticatedWorkerTrainingDemoIndexRouteImport } from './routes/_authenticated/worker.training.demo.index'
 import { Route as AuthenticatedWorkerTrainingDemoTrackRouteImport } from './routes/_authenticated/worker.training.demo.$track'
 
@@ -81,6 +92,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedEmployerRoute = AuthenticatedEmployerRouteImport.update({
+  id: '/employer',
+  path: '/employer',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
@@ -91,6 +107,12 @@ const AuthenticatedWorkerRoute = AuthenticatedWorkerRouteImport.update({
   path: '/worker',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminOrganizationsRoute =
+  AuthenticatedAdminOrganizationsRouteImport.update({
+    id: '/admin/organizations',
+    path: '/admin/organizations',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminTrainingRoute =
   AuthenticatedAdminTrainingRouteImport.update({
     id: '/admin/training',
@@ -108,6 +130,36 @@ const AuthenticatedAdminWorkRoute = AuthenticatedAdminWorkRouteImport.update({
   path: '/admin/work',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedEmployerIndexRoute =
+  AuthenticatedEmployerIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedEmployerRoute,
+  } as any)
+const AuthenticatedEmployerOrganizationRoute =
+  AuthenticatedEmployerOrganizationRouteImport.update({
+    id: '/organization',
+    path: '/organization',
+    getParentRoute: () => AuthenticatedEmployerRoute,
+  } as any)
+const AuthenticatedEmployerPaymentsRoute =
+  AuthenticatedEmployerPaymentsRouteImport.update({
+    id: '/payments',
+    path: '/payments',
+    getParentRoute: () => AuthenticatedEmployerRoute,
+  } as any)
+const AuthenticatedEmployerSubmissionsRoute =
+  AuthenticatedEmployerSubmissionsRouteImport.update({
+    id: '/submissions',
+    path: '/submissions',
+    getParentRoute: () => AuthenticatedEmployerRoute,
+  } as any)
+const AuthenticatedEmployerTalentRoute =
+  AuthenticatedEmployerTalentRouteImport.update({
+    id: '/talent',
+    path: '/talent',
+    getParentRoute: () => AuthenticatedEmployerRoute,
+  } as any)
 const AuthenticatedWorkerIndexRoute =
   AuthenticatedWorkerIndexRouteImport.update({
     id: '/',
@@ -144,11 +196,29 @@ const AuthenticatedWorkerVerificationRoute =
     path: '/verification',
     getParentRoute: () => AuthenticatedWorkerRoute,
   } as any)
+const AuthenticatedEmployerProjectsIndexRoute =
+  AuthenticatedEmployerProjectsIndexRouteImport.update({
+    id: '/projects/',
+    path: '/projects/',
+    getParentRoute: () => AuthenticatedEmployerRoute,
+  } as any)
+const AuthenticatedEmployerProjectsIdRoute =
+  AuthenticatedEmployerProjectsIdRouteImport.update({
+    id: '/projects/$id',
+    path: '/projects/$id',
+    getParentRoute: () => AuthenticatedEmployerRoute,
+  } as any)
+const AuthenticatedEmployerProjectsNewRoute =
+  AuthenticatedEmployerProjectsNewRouteImport.update({
+    id: '/projects/new',
+    path: '/projects/new',
+    getParentRoute: () => AuthenticatedEmployerRoute,
+  } as any)
 const AuthenticatedEmployerReviewIdRoute =
   AuthenticatedEmployerReviewIdRouteImport.update({
-    id: '/employer/review/$id',
-    path: '/employer/review/$id',
-    getParentRoute: () => AuthenticatedRouteRoute,
+    id: '/review/$id',
+    path: '/review/$id',
+    getParentRoute: () => AuthenticatedEmployerRoute,
   } as any)
 const AuthenticatedWorkerCheckpointSessionRoute =
   AuthenticatedWorkerCheckpointSessionRouteImport.update({
@@ -210,6 +280,12 @@ const AuthenticatedWorkerWorkAssignmentRoute =
     path: '/work/$assignment',
     getParentRoute: () => AuthenticatedWorkerRoute,
   } as any)
+const AuthenticatedEmployerProjectsEditIdRoute =
+  AuthenticatedEmployerProjectsEditIdRouteImport.update({
+    id: '/projects/edit/$id',
+    path: '/projects/edit/$id',
+    getParentRoute: () => AuthenticatedEmployerRoute,
+  } as any)
 const AuthenticatedWorkerTrainingDemoIndexRoute =
   AuthenticatedWorkerTrainingDemoIndexRouteImport.update({
     id: '/',
@@ -231,17 +307,26 @@ export interface FileRoutesByFullPath {
   '/pathways': typeof PathwaysRoute
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/employer': typeof AuthenticatedEmployerRouteWithChildren
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/worker': typeof AuthenticatedWorkerRouteWithChildren
+  '/admin/organizations': typeof AuthenticatedAdminOrganizationsRoute
   '/admin/training': typeof AuthenticatedAdminTrainingRoute
   '/admin/verification': typeof AuthenticatedAdminVerificationRoute
   '/admin/work': typeof AuthenticatedAdminWorkRoute
+  '/employer/organization': typeof AuthenticatedEmployerOrganizationRoute
+  '/employer/payments': typeof AuthenticatedEmployerPaymentsRoute
+  '/employer/submissions': typeof AuthenticatedEmployerSubmissionsRoute
+  '/employer/talent': typeof AuthenticatedEmployerTalentRoute
   '/worker/$section': typeof AuthenticatedWorkerSectionRoute
   '/worker/credentials': typeof AuthenticatedWorkerCredentialsRoute
   '/worker/earnings': typeof AuthenticatedWorkerEarningsRoute
   '/worker/profile': typeof AuthenticatedWorkerProfileRoute
   '/worker/verification': typeof AuthenticatedWorkerVerificationRoute
+  '/employer/': typeof AuthenticatedEmployerIndexRoute
   '/worker/': typeof AuthenticatedWorkerIndexRoute
+  '/employer/projects/$id': typeof AuthenticatedEmployerProjectsIdRoute
+  '/employer/projects/new': typeof AuthenticatedEmployerProjectsNewRoute
   '/employer/review/$id': typeof AuthenticatedEmployerReviewIdRoute
   '/worker/checkpoint/$session': typeof AuthenticatedWorkerCheckpointSessionRoute
   '/worker/opportunities/$slug': typeof AuthenticatedWorkerOpportunitiesSlugRoute
@@ -249,10 +334,12 @@ export interface FileRoutesByFullPath {
   '/worker/training/$lesson': typeof AuthenticatedWorkerTrainingLessonRoute
   '/worker/training/demo': typeof AuthenticatedWorkerTrainingDemoRouteWithChildren
   '/worker/work/$assignment': typeof AuthenticatedWorkerWorkAssignmentRoute
+  '/employer/projects/': typeof AuthenticatedEmployerProjectsIndexRoute
   '/worker/opportunities/': typeof AuthenticatedWorkerOpportunitiesIndexRoute
   '/worker/practice/': typeof AuthenticatedWorkerPracticeIndexRoute
   '/worker/training/': typeof AuthenticatedWorkerTrainingIndexRoute
   '/worker/work/': typeof AuthenticatedWorkerWorkIndexRoute
+  '/employer/projects/edit/$id': typeof AuthenticatedEmployerProjectsEditIdRoute
   '/worker/training/demo/$track': typeof AuthenticatedWorkerTrainingDemoTrackRoute
   '/worker/training/demo/': typeof AuthenticatedWorkerTrainingDemoIndexRoute
 }
@@ -265,25 +352,35 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/admin/organizations': typeof AuthenticatedAdminOrganizationsRoute
   '/admin/training': typeof AuthenticatedAdminTrainingRoute
   '/admin/verification': typeof AuthenticatedAdminVerificationRoute
   '/admin/work': typeof AuthenticatedAdminWorkRoute
+  '/employer/organization': typeof AuthenticatedEmployerOrganizationRoute
+  '/employer/payments': typeof AuthenticatedEmployerPaymentsRoute
+  '/employer/submissions': typeof AuthenticatedEmployerSubmissionsRoute
+  '/employer/talent': typeof AuthenticatedEmployerTalentRoute
   '/worker/$section': typeof AuthenticatedWorkerSectionRoute
   '/worker/credentials': typeof AuthenticatedWorkerCredentialsRoute
   '/worker/earnings': typeof AuthenticatedWorkerEarningsRoute
   '/worker/profile': typeof AuthenticatedWorkerProfileRoute
   '/worker/verification': typeof AuthenticatedWorkerVerificationRoute
+  '/employer': typeof AuthenticatedEmployerIndexRoute
   '/worker': typeof AuthenticatedWorkerIndexRoute
+  '/employer/projects/$id': typeof AuthenticatedEmployerProjectsIdRoute
+  '/employer/projects/new': typeof AuthenticatedEmployerProjectsNewRoute
   '/employer/review/$id': typeof AuthenticatedEmployerReviewIdRoute
   '/worker/checkpoint/$session': typeof AuthenticatedWorkerCheckpointSessionRoute
   '/worker/opportunities/$slug': typeof AuthenticatedWorkerOpportunitiesSlugRoute
   '/worker/practice/$task': typeof AuthenticatedWorkerPracticeTaskRoute
   '/worker/training/$lesson': typeof AuthenticatedWorkerTrainingLessonRoute
   '/worker/work/$assignment': typeof AuthenticatedWorkerWorkAssignmentRoute
+  '/employer/projects': typeof AuthenticatedEmployerProjectsIndexRoute
   '/worker/opportunities': typeof AuthenticatedWorkerOpportunitiesIndexRoute
   '/worker/practice': typeof AuthenticatedWorkerPracticeIndexRoute
   '/worker/training': typeof AuthenticatedWorkerTrainingIndexRoute
   '/worker/work': typeof AuthenticatedWorkerWorkIndexRoute
+  '/employer/projects/edit/$id': typeof AuthenticatedEmployerProjectsEditIdRoute
   '/worker/training/demo/$track': typeof AuthenticatedWorkerTrainingDemoTrackRoute
   '/worker/training/demo': typeof AuthenticatedWorkerTrainingDemoIndexRoute
 }
@@ -297,17 +394,26 @@ export interface FileRoutesById {
   '/pathways': typeof PathwaysRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/employer': typeof AuthenticatedEmployerRouteWithChildren
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/worker': typeof AuthenticatedWorkerRouteWithChildren
+  '/_authenticated/admin/organizations': typeof AuthenticatedAdminOrganizationsRoute
   '/_authenticated/admin/training': typeof AuthenticatedAdminTrainingRoute
   '/_authenticated/admin/verification': typeof AuthenticatedAdminVerificationRoute
   '/_authenticated/admin/work': typeof AuthenticatedAdminWorkRoute
+  '/_authenticated/employer/organization': typeof AuthenticatedEmployerOrganizationRoute
+  '/_authenticated/employer/payments': typeof AuthenticatedEmployerPaymentsRoute
+  '/_authenticated/employer/submissions': typeof AuthenticatedEmployerSubmissionsRoute
+  '/_authenticated/employer/talent': typeof AuthenticatedEmployerTalentRoute
   '/_authenticated/worker/$section': typeof AuthenticatedWorkerSectionRoute
   '/_authenticated/worker/credentials': typeof AuthenticatedWorkerCredentialsRoute
   '/_authenticated/worker/earnings': typeof AuthenticatedWorkerEarningsRoute
   '/_authenticated/worker/profile': typeof AuthenticatedWorkerProfileRoute
   '/_authenticated/worker/verification': typeof AuthenticatedWorkerVerificationRoute
+  '/_authenticated/employer/': typeof AuthenticatedEmployerIndexRoute
   '/_authenticated/worker/': typeof AuthenticatedWorkerIndexRoute
+  '/_authenticated/employer/projects/$id': typeof AuthenticatedEmployerProjectsIdRoute
+  '/_authenticated/employer/projects/new': typeof AuthenticatedEmployerProjectsNewRoute
   '/_authenticated/employer/review/$id': typeof AuthenticatedEmployerReviewIdRoute
   '/_authenticated/worker/checkpoint/$session': typeof AuthenticatedWorkerCheckpointSessionRoute
   '/_authenticated/worker/opportunities/$slug': typeof AuthenticatedWorkerOpportunitiesSlugRoute
@@ -315,10 +421,12 @@ export interface FileRoutesById {
   '/_authenticated/worker/training/$lesson': typeof AuthenticatedWorkerTrainingLessonRoute
   '/_authenticated/worker/training/demo': typeof AuthenticatedWorkerTrainingDemoRouteWithChildren
   '/_authenticated/worker/work/$assignment': typeof AuthenticatedWorkerWorkAssignmentRoute
+  '/_authenticated/employer/projects/': typeof AuthenticatedEmployerProjectsIndexRoute
   '/_authenticated/worker/opportunities/': typeof AuthenticatedWorkerOpportunitiesIndexRoute
   '/_authenticated/worker/practice/': typeof AuthenticatedWorkerPracticeIndexRoute
   '/_authenticated/worker/training/': typeof AuthenticatedWorkerTrainingIndexRoute
   '/_authenticated/worker/work/': typeof AuthenticatedWorkerWorkIndexRoute
+  '/_authenticated/employer/projects/edit/$id': typeof AuthenticatedEmployerProjectsEditIdRoute
   '/_authenticated/worker/training/demo/$track': typeof AuthenticatedWorkerTrainingDemoTrackRoute
   '/_authenticated/worker/training/demo/': typeof AuthenticatedWorkerTrainingDemoIndexRoute
 }
@@ -332,17 +440,26 @@ export interface FileRouteTypes {
     | '/pathways'
     | '/reset-password'
     | '/dashboard'
+    | '/employer'
     | '/onboarding'
     | '/worker'
+    | '/admin/organizations'
     | '/admin/training'
     | '/admin/verification'
     | '/admin/work'
+    | '/employer/organization'
+    | '/employer/payments'
+    | '/employer/submissions'
+    | '/employer/talent'
     | '/worker/$section'
     | '/worker/credentials'
     | '/worker/earnings'
     | '/worker/profile'
     | '/worker/verification'
+    | '/employer/'
     | '/worker/'
+    | '/employer/projects/$id'
+    | '/employer/projects/new'
     | '/employer/review/$id'
     | '/worker/checkpoint/$session'
     | '/worker/opportunities/$slug'
@@ -350,10 +467,12 @@ export interface FileRouteTypes {
     | '/worker/training/$lesson'
     | '/worker/training/demo'
     | '/worker/work/$assignment'
+    | '/employer/projects/'
     | '/worker/opportunities/'
     | '/worker/practice/'
     | '/worker/training/'
     | '/worker/work/'
+    | '/employer/projects/edit/$id'
     | '/worker/training/demo/$track'
     | '/worker/training/demo/'
   fileRoutesByTo: FileRoutesByTo
@@ -366,25 +485,35 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/dashboard'
     | '/onboarding'
+    | '/admin/organizations'
     | '/admin/training'
     | '/admin/verification'
     | '/admin/work'
+    | '/employer/organization'
+    | '/employer/payments'
+    | '/employer/submissions'
+    | '/employer/talent'
     | '/worker/$section'
     | '/worker/credentials'
     | '/worker/earnings'
     | '/worker/profile'
     | '/worker/verification'
+    | '/employer'
     | '/worker'
+    | '/employer/projects/$id'
+    | '/employer/projects/new'
     | '/employer/review/$id'
     | '/worker/checkpoint/$session'
     | '/worker/opportunities/$slug'
     | '/worker/practice/$task'
     | '/worker/training/$lesson'
     | '/worker/work/$assignment'
+    | '/employer/projects'
     | '/worker/opportunities'
     | '/worker/practice'
     | '/worker/training'
     | '/worker/work'
+    | '/employer/projects/edit/$id'
     | '/worker/training/demo/$track'
     | '/worker/training/demo'
   id:
@@ -397,17 +526,26 @@ export interface FileRouteTypes {
     | '/pathways'
     | '/reset-password'
     | '/_authenticated/dashboard'
+    | '/_authenticated/employer'
     | '/_authenticated/onboarding'
     | '/_authenticated/worker'
+    | '/_authenticated/admin/organizations'
     | '/_authenticated/admin/training'
     | '/_authenticated/admin/verification'
     | '/_authenticated/admin/work'
+    | '/_authenticated/employer/organization'
+    | '/_authenticated/employer/payments'
+    | '/_authenticated/employer/submissions'
+    | '/_authenticated/employer/talent'
     | '/_authenticated/worker/$section'
     | '/_authenticated/worker/credentials'
     | '/_authenticated/worker/earnings'
     | '/_authenticated/worker/profile'
     | '/_authenticated/worker/verification'
+    | '/_authenticated/employer/'
     | '/_authenticated/worker/'
+    | '/_authenticated/employer/projects/$id'
+    | '/_authenticated/employer/projects/new'
     | '/_authenticated/employer/review/$id'
     | '/_authenticated/worker/checkpoint/$session'
     | '/_authenticated/worker/opportunities/$slug'
@@ -415,10 +553,12 @@ export interface FileRouteTypes {
     | '/_authenticated/worker/training/$lesson'
     | '/_authenticated/worker/training/demo'
     | '/_authenticated/worker/work/$assignment'
+    | '/_authenticated/employer/projects/'
     | '/_authenticated/worker/opportunities/'
     | '/_authenticated/worker/practice/'
     | '/_authenticated/worker/training/'
     | '/_authenticated/worker/work/'
+    | '/_authenticated/employer/projects/edit/$id'
     | '/_authenticated/worker/training/demo/$track'
     | '/_authenticated/worker/training/demo/'
   fileRoutesById: FileRoutesById
@@ -491,6 +631,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/employer': {
+      id: '/_authenticated/employer'
+      path: '/employer'
+      fullPath: '/employer'
+      preLoaderRoute: typeof AuthenticatedEmployerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/onboarding': {
       id: '/_authenticated/onboarding'
       path: '/onboarding'
@@ -503,6 +650,13 @@ declare module '@tanstack/react-router' {
       path: '/worker'
       fullPath: '/worker'
       preLoaderRoute: typeof AuthenticatedWorkerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/organizations': {
+      id: '/_authenticated/admin/organizations'
+      path: '/admin/organizations'
+      fullPath: '/admin/organizations'
+      preLoaderRoute: typeof AuthenticatedAdminOrganizationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin/training': {
@@ -525,6 +679,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/work'
       preLoaderRoute: typeof AuthenticatedAdminWorkRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/employer/': {
+      id: '/_authenticated/employer/'
+      path: '/'
+      fullPath: '/employer/'
+      preLoaderRoute: typeof AuthenticatedEmployerIndexRouteImport
+      parentRoute: typeof AuthenticatedEmployerRoute
+    }
+    '/_authenticated/employer/organization': {
+      id: '/_authenticated/employer/organization'
+      path: '/organization'
+      fullPath: '/employer/organization'
+      preLoaderRoute: typeof AuthenticatedEmployerOrganizationRouteImport
+      parentRoute: typeof AuthenticatedEmployerRoute
+    }
+    '/_authenticated/employer/payments': {
+      id: '/_authenticated/employer/payments'
+      path: '/payments'
+      fullPath: '/employer/payments'
+      preLoaderRoute: typeof AuthenticatedEmployerPaymentsRouteImport
+      parentRoute: typeof AuthenticatedEmployerRoute
+    }
+    '/_authenticated/employer/submissions': {
+      id: '/_authenticated/employer/submissions'
+      path: '/submissions'
+      fullPath: '/employer/submissions'
+      preLoaderRoute: typeof AuthenticatedEmployerSubmissionsRouteImport
+      parentRoute: typeof AuthenticatedEmployerRoute
+    }
+    '/_authenticated/employer/talent': {
+      id: '/_authenticated/employer/talent'
+      path: '/talent'
+      fullPath: '/employer/talent'
+      preLoaderRoute: typeof AuthenticatedEmployerTalentRouteImport
+      parentRoute: typeof AuthenticatedEmployerRoute
     }
     '/_authenticated/worker/': {
       id: '/_authenticated/worker/'
@@ -568,12 +757,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkerVerificationRouteImport
       parentRoute: typeof AuthenticatedWorkerRoute
     }
+    '/_authenticated/employer/projects/': {
+      id: '/_authenticated/employer/projects/'
+      path: '/projects'
+      fullPath: '/employer/projects/'
+      preLoaderRoute: typeof AuthenticatedEmployerProjectsIndexRouteImport
+      parentRoute: typeof AuthenticatedEmployerRoute
+    }
+    '/_authenticated/employer/projects/$id': {
+      id: '/_authenticated/employer/projects/$id'
+      path: '/projects/$id'
+      fullPath: '/employer/projects/$id'
+      preLoaderRoute: typeof AuthenticatedEmployerProjectsIdRouteImport
+      parentRoute: typeof AuthenticatedEmployerRoute
+    }
+    '/_authenticated/employer/projects/new': {
+      id: '/_authenticated/employer/projects/new'
+      path: '/projects/new'
+      fullPath: '/employer/projects/new'
+      preLoaderRoute: typeof AuthenticatedEmployerProjectsNewRouteImport
+      parentRoute: typeof AuthenticatedEmployerRoute
+    }
     '/_authenticated/employer/review/$id': {
       id: '/_authenticated/employer/review/$id'
-      path: '/employer/review/$id'
+      path: '/review/$id'
       fullPath: '/employer/review/$id'
       preLoaderRoute: typeof AuthenticatedEmployerReviewIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      parentRoute: typeof AuthenticatedEmployerRoute
     }
     '/_authenticated/worker/checkpoint/$session': {
       id: '/_authenticated/worker/checkpoint/$session'
@@ -645,6 +855,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkerWorkAssignmentRouteImport
       parentRoute: typeof AuthenticatedWorkerRoute
     }
+    '/_authenticated/employer/projects/edit/$id': {
+      id: '/_authenticated/employer/projects/edit/$id'
+      path: '/projects/edit/$id'
+      fullPath: '/employer/projects/edit/$id'
+      preLoaderRoute: typeof AuthenticatedEmployerProjectsEditIdRouteImport
+      parentRoute: typeof AuthenticatedEmployerRoute
+    }
     '/_authenticated/worker/training/demo/': {
       id: '/_authenticated/worker/training/demo/'
       path: '/'
@@ -661,6 +878,40 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AuthenticatedEmployerRouteChildren {
+  AuthenticatedEmployerOrganizationRoute: typeof AuthenticatedEmployerOrganizationRoute
+  AuthenticatedEmployerPaymentsRoute: typeof AuthenticatedEmployerPaymentsRoute
+  AuthenticatedEmployerSubmissionsRoute: typeof AuthenticatedEmployerSubmissionsRoute
+  AuthenticatedEmployerTalentRoute: typeof AuthenticatedEmployerTalentRoute
+  AuthenticatedEmployerIndexRoute: typeof AuthenticatedEmployerIndexRoute
+  AuthenticatedEmployerProjectsIdRoute: typeof AuthenticatedEmployerProjectsIdRoute
+  AuthenticatedEmployerProjectsNewRoute: typeof AuthenticatedEmployerProjectsNewRoute
+  AuthenticatedEmployerReviewIdRoute: typeof AuthenticatedEmployerReviewIdRoute
+  AuthenticatedEmployerProjectsIndexRoute: typeof AuthenticatedEmployerProjectsIndexRoute
+  AuthenticatedEmployerProjectsEditIdRoute: typeof AuthenticatedEmployerProjectsEditIdRoute
+}
+
+const AuthenticatedEmployerRouteChildren: AuthenticatedEmployerRouteChildren = {
+  AuthenticatedEmployerOrganizationRoute:
+    AuthenticatedEmployerOrganizationRoute,
+  AuthenticatedEmployerPaymentsRoute: AuthenticatedEmployerPaymentsRoute,
+  AuthenticatedEmployerSubmissionsRoute: AuthenticatedEmployerSubmissionsRoute,
+  AuthenticatedEmployerTalentRoute: AuthenticatedEmployerTalentRoute,
+  AuthenticatedEmployerIndexRoute: AuthenticatedEmployerIndexRoute,
+  AuthenticatedEmployerProjectsIdRoute: AuthenticatedEmployerProjectsIdRoute,
+  AuthenticatedEmployerProjectsNewRoute: AuthenticatedEmployerProjectsNewRoute,
+  AuthenticatedEmployerReviewIdRoute: AuthenticatedEmployerReviewIdRoute,
+  AuthenticatedEmployerProjectsIndexRoute:
+    AuthenticatedEmployerProjectsIndexRoute,
+  AuthenticatedEmployerProjectsEditIdRoute:
+    AuthenticatedEmployerProjectsEditIdRoute,
+}
+
+const AuthenticatedEmployerRouteWithChildren =
+  AuthenticatedEmployerRoute._addFileChildren(
+    AuthenticatedEmployerRouteChildren,
+  )
 
 interface AuthenticatedWorkerTrainingDemoRouteChildren {
   AuthenticatedWorkerTrainingDemoTrackRoute: typeof AuthenticatedWorkerTrainingDemoTrackRoute
@@ -729,22 +980,24 @@ const AuthenticatedWorkerRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedEmployerRoute: typeof AuthenticatedEmployerRouteWithChildren
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedWorkerRoute: typeof AuthenticatedWorkerRouteWithChildren
+  AuthenticatedAdminOrganizationsRoute: typeof AuthenticatedAdminOrganizationsRoute
   AuthenticatedAdminTrainingRoute: typeof AuthenticatedAdminTrainingRoute
   AuthenticatedAdminVerificationRoute: typeof AuthenticatedAdminVerificationRoute
   AuthenticatedAdminWorkRoute: typeof AuthenticatedAdminWorkRoute
-  AuthenticatedEmployerReviewIdRoute: typeof AuthenticatedEmployerReviewIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedEmployerRoute: AuthenticatedEmployerRouteWithChildren,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedWorkerRoute: AuthenticatedWorkerRouteWithChildren,
+  AuthenticatedAdminOrganizationsRoute: AuthenticatedAdminOrganizationsRoute,
   AuthenticatedAdminTrainingRoute: AuthenticatedAdminTrainingRoute,
   AuthenticatedAdminVerificationRoute: AuthenticatedAdminVerificationRoute,
   AuthenticatedAdminWorkRoute: AuthenticatedAdminWorkRoute,
-  AuthenticatedEmployerReviewIdRoute: AuthenticatedEmployerReviewIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

@@ -1476,6 +1476,14 @@ export type Database = {
         Args: { _opportunity: string; _worker: string }
         Returns: string
       }
+      begin_project_payment: {
+        Args: { _assignment: string; _employer: string }
+        Returns: {
+          amount_sats: number
+          lightning_address: string
+          payment_id: string
+        }[]
+      }
       confirm_project_payment: {
         Args: {
           _error: string
@@ -1531,6 +1539,10 @@ export type Database = {
       save_employer_project: {
         Args: { _employer: string; _id: string; _project: Json; _tasks: Json }
         Returns: string
+      }
+      submit_employer_verification: {
+        Args: { _employer: string }
+        Returns: undefined
       }
       submit_practice_attempt: {
         Args: {

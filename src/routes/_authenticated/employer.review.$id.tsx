@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { ShieldCheck, Award, LockKeyhole, Zap } from "lucide-react";
 import { accountQuery } from "@/lib/account-query";
 import { submissionReviewQuery } from "@/lib/review-query";
-import { reviewSubmission } from "@/lib/review.functions";
+import { reviewSubmission, requestWorkerPayment } from "@/lib/review.functions";
 import { ASSIGNMENT_LABEL, PAYMENT_LABEL, QUALITY_LABEL, QUALITY_RATINGS, type QualityRating } from "@/lib/opportunity-requirements";
 import { pageHead } from "@/lib/metadata";
 import { Badge } from "@/components/ui/badge";
@@ -29,9 +29,15 @@ const PREF: Record<string, string> = { a: "Response A is better", b: "Response B
 
 function Review() {
   const { id } = Route.useParams();
+  return <ReviewBody key={id} />;
+}
+
+function ReviewBody() {
+  const { id } = Route.useParams();
   const { data: s } = useSuspenseQuery(submissionReviewQuery(id));
   const qc = useQueryClient();
   const review = useServerFn(reviewSubmission);
+  const pay = useServerFn(requestWorkerPayment);
   const [rating, setRating] = useState<QualityRating | "">("");
   const [note, setNote] = useState("");
   const [confirm, setConfirm] = useState(false);
@@ -53,9 +59,9 @@ function Review() {
   }
 
   return (
-    <main className="page-width py-10 space-y-10">
+    <div className="py-10 space-y-10">
       <div>
-        <Link to="/dashboard" className="text-sm text-muted-foreground underline">← Back to dashboard</Link>
+        <Link to="/employer/submissions" className="text-sm text-muted-foreground underline">← Back to submissions</Link>
         <p className="eyebrow mt-6">Project</p>
         <div className="flex flex-wrap items-center gap-3 mt-2"><h1 className="section-title">{s.project}</h1><Badge variant="secondary">{ASSIGNMENT_LABEL[s.status]}</Badge></div>
       </div>
@@ -70,7 +76,7 @@ function Review() {
           ))}
         </div>
         <dl className="grid grid-cols-2 gap-4 text-sm">
-          <div><dt className="text-muted-foreground">Regional Expertise</dt><dd className="mt-1">{w.region || "—"}</dd></div>
+          <div><dt className="text-muted-foreground">Availability</dt><dd className="mt-1">{w.availability || "—"}</dd></div>
           <div><dt className="text-muted-foreground">Languages</dt><dd className="mt-1">{w.languages.join(", ") || "—"}</dd></div>
           <div className="col-span-2"><dt className="text-muted-foreground">Relevant Skills</dt><dd className="mt-2 flex flex-wrap gap-1.5">{w.skills.map((k: string) => <Badge key={k} variant="outline">{k}</Badge>)}</dd></div>
         </dl>
@@ -136,18 +142,18 @@ function Review() {
 
       {s.payment_record && (
         <section className="rounded-lg border border-primary/40 bg-card p-6 max-w-2xl space-y-3">
-          <h2 className="font-semibold text-lg">Payment {s.payment_record.status === "ready" ? "Ready" : PAYMENT_LABEL[s.payment_record.status]}</h2>
+          <h2 className="font-semibold text-lg">{s.payment_record.status === "ready" ? "Approved – Awaiting Payment" : `Payment ${PAYMENT_LABEL[s.payment_record.status]}`}</h2>
           <dl className="grid grid-cols-2 gap-2 text-sm">
             <dt className="text-muted-foreground">Worker</dt><dd>{w.name}</dd>
             <dt className="text-muted-foreground">Project</dt><dd>{s.project}</dd>
             <dt className="text-muted-foreground">Amount</dt><dd className="font-semibold">{s.payment_record.amount.toLocaleString()} sats</dd>
             <dt className="text-muted-foreground">Destination</dt><dd>{s.hasPayoutAddress ? "Worker Lightning Address ✓" : "Worker has not added a Lightning address yet"}</dd>
           </dl>
-          {s.payment_record.status === "ready" && (
-            <Button onClick={() => toast.info("Lightning integration coming next")}><Zap />Pay {s.payment_record.amount.toLocaleString()} sats</Button>
+          {(s.payment_record.status === "ready" || s.payment_record.status === "failed") && (
+            <Button disabled={busy || !s.hasPayoutAddress} onClick={async () => { setBusy(true); try { const r = await pay({ data: { assignmentId: id } }); toast.info(r.message); } catch (e) { toast.error(e instanceof Error ? e.message : "Could not request payment."); } finally { setBusy(false); } }}><Zap />Pay {s.payment_record.amount.toLocaleString()} sats</Button>
           )}
         </section>
       )}
-    </main>
+    </div>
   );
 }

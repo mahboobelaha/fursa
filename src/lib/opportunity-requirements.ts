@@ -26,6 +26,9 @@ export function checkRequirements(o: OpportunityRules, w: RequirementInput): { r
     const lang = o.required_language.toLowerCase();
     reqs.push({ key: "language", label: `${o.required_language} proficiency`, met: w.languages.some((l) => l.trim().toLowerCase() === lang) });
   }
+  for (const skill of o.required_skills ?? []) {
+    reqs.push({ key: `skill:${skill}`, label: skill, met: (w.skills ?? []).some(s => s.trim().toLowerCase() === skill.trim().toLowerCase()) });
+  }
   const met = reqs.filter((r) => r.met).length;
   return { requirements: reqs, met, total: reqs.length, qualifies: met === reqs.length };
 }

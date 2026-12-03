@@ -1,4 +1,8 @@
 # Fursa foundation
+## Workspace sign out
+- [x] Add a shared sign out action to every worker and employer workspace tab
+- [x] Three sign-out interaction tests pass: session termination, private-cache cleanup, retry and duplicate-request prevention; desktop/mobile signed-out gates checked; preview builds OK
+- [ ] Verify sign out from signed-in employer and worker dashboards — blocked: managed sessions are unavailable for the user-managed Supabase backend
 ## DCF organizations management
 - [x] Grant DCF administrator access to the existing account selected by the user, preserving worker records
 - [x] Searchable organization directory, status filters, project and assignment counts, admin summaries

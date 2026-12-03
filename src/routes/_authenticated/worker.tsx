@@ -1,6 +1,7 @@
 import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
 import { accountQuery } from "@/lib/account-query";
 import { workerProfileQuery } from "@/lib/worker-query";
+import { SignOutButton } from "@/components/sign-out-button";
 
 export const NAV = [
   { to: "/worker", label: "Home", exact: true },
@@ -27,7 +28,8 @@ export const Route = createFileRoute("/_authenticated/worker")({
 function WorkerLayout() {
   return (
     <div className="page-width py-8">
-      <nav aria-label="Worker" className="flex gap-1 overflow-x-auto border-b border-border pb-3">
+      <div className="flex flex-wrap items-start gap-3 border-b border-border pb-3">
+      <nav aria-label="Worker" className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
         {NAV.map((item) => (
           <Link
             key={item.label}
@@ -41,6 +43,8 @@ function WorkerLayout() {
           </Link>
         ))}
       </nav>
+      <SignOutButton />
+      </div>
       <Outlet />
     </div>
   );

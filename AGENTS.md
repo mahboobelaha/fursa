@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Application rules
+- Worker and employer layouts share SignOutButton for session termination, private-query cleanup and sign-in redirection, so every workspace tab offers the same safe exit.
 - Use top-level public routes for the homepage, information, and account forms; keep private workspaces under the client-only authenticated layout to support browser-persisted sessions.
 - Store privileges only in protected user_roles rows; public registration allows worker or employer, never admin, because account metadata is user-editable.
 - Query private account data through authenticated server functions and owner-scoped RLS; employers must never read another participant's private profile.

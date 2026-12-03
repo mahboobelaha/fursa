@@ -5,6 +5,7 @@ import { accountQuery } from "@/lib/account-query";
 import { organizationQuery } from "@/lib/employer-query";
 import { OrganizationStatusBadge } from "@/components/employer/organization-status";
 import { Button } from "@/components/ui/button";
+import { SignOutButton } from "@/components/sign-out-button";
 export const Route = createFileRoute("/_authenticated/employer")({
   loader: async ({ context }) => {
     const account = await context.queryClient.ensureQueryData(accountQuery);
@@ -35,7 +36,10 @@ function EmployerLayout() {
             </p>
           </div>
         </div>
-        <OrganizationStatusBadge status={data.verification?.verification_status} />
+        <div className="flex flex-wrap items-center gap-3">
+          <OrganizationStatusBadge status={data.verification?.verification_status} />
+          <SignOutButton />
+        </div>
       </header>
       <nav
         aria-label="Employer navigation"

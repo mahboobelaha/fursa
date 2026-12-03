@@ -4,7 +4,6 @@ import { workerProfileQuery } from "@/lib/worker-query";
 
 export const NAV = [
   { to: "/worker", label: "Home", exact: true },
-  { to: "/worker/$section", section: "pathway", label: "My Pathway" },
   { to: "/worker/training", label: "Training" },
   { to: "/worker/credentials", label: "Skill Passport" },
   { to: "/worker/opportunities", label: "Opportunities" },

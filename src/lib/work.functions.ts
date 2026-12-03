@@ -141,7 +141,7 @@ export const submitTaskResponse = createServerFn({ method: "POST" })
       ? await sb.from("project_task_responses").upsert(row, { onConflict: "assignment_id,task_id" })
       : await sb.from("project_task_responses").insert(row);
     if (error) throw new Error(error.code === "23505" ? "This task was already submitted." : "Could not save your response.");
-    if (a.status === "accepted") await sb.from("project_assignments").update({ status: "in_progress" }).eq("id", a.id);
+    if (a.status === "accepted") await sb.from("project_assignments").update({ status: "in_progress" }).eq("id", a.id).eq("status", "accepted");
     return { ok: true };
   });
 
@@ -156,7 +156,8 @@ export const submitAssignment = createServerFn({ method: "POST" })
       sb.from("project_task_responses").select("id", { count: "exact", head: true }).eq("assignment_id", a.id),
     ]);
     if (!total || (done ?? 0) < total) throw new Error("Complete every task before submitting.");
-    await sb.from("project_assignments").update({ status: "submitted", submitted_at: new Date().toISOString(), revision_feedback: null }).eq("id", a.id);
+    const { data: saved, error } = await sb.from("project_assignments").update({ status: "submitted", submitted_at: new Date().toISOString(), revision_feedback: null }).eq("id", a.id).in("status", ["accepted", "in_progress", "revision_requested"]).select("id").maybeSingle();
+    if (error || !saved) throw new Error("Could not submit this work. Check that every task is complete and the submission deadline has not passed.");
     return { ok: true };
   });
 

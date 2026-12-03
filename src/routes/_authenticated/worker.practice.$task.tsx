@@ -50,12 +50,12 @@ function PracticeTaskBody() {
       {result && (
         <section aria-live="polite" className={`rounded-lg border p-5 space-y-4 ${result.preferenceCorrect ? "border-primary bg-primary/5" : "border-border bg-secondary/40"}`}>
           <div className="flex items-baseline justify-between gap-4">
-            <h2 className="text-xl font-semibold">{result.preferenceCorrect ? "Correct evaluation ✓" : "Not quite"}</h2>
+            <h2 className="text-xl font-semibold">{result.preferenceCorrect ? "Correct evaluation" : "Not quite"}</h2>
             <span className="text-sm">Quality score <strong>{result.score}%</strong></span>
           </div>
           <p className="text-sm">Reference judgment: <strong>{prefLabel(result.expectedShown)}</strong></p>
           <div className="grid gap-4 sm:grid-cols-3 text-sm">
-            <div><h3 className="font-medium">You identified</h3><ul className="mt-1 text-muted-foreground">{result.identified.length ? result.identified.map((d) => <li key={d}>{dimensionLabel(d)} ✓</li>) : <li>—</li>}</ul></div>
+            <div><h3 className="font-medium">You identified</h3><ul className="mt-1 text-muted-foreground">{result.identified.length ? result.identified.map((d) => <li key={d}>{dimensionLabel(d)}</li>) : <li>None yet</li>}</ul></div>
             <div><h3 className="font-medium">You missed</h3><ul className="mt-1 text-muted-foreground">{result.missed.length ? result.missed.map((d) => <li key={d}>{dimensionLabel(d)}</li>) : <li>Nothing</li>}</ul></div>
             {result.extra.length > 0 && <div><h3 className="font-medium">Not central here</h3><ul className="mt-1 text-muted-foreground">{result.extra.map((d) => <li key={d}>{dimensionLabel(d)}</li>)}</ul></div>}
           </div>

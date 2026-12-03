@@ -2,7 +2,7 @@ export const EDUCATION_LEVELS = ["Secondary school", "Diploma / vocational", "Ba
 export const GRADUATION_STATUSES = ["Graduated", "Currently studying", "Studies paused", "Did not complete"];
 export const LANGUAGES = ["Dari", "Pashto", "English", "Persian", "Urdu", "Arabic", "Turkish", "French", "German", "Other"];
 export const EXPERIENCE_AREAS = ["Technology & Software", "AI & Data", "Business & Finance", "Education", "Research & Writing", "Design & Creative", "Marketing & Communications", "Engineering", "Operations & Administration", "Customer Support", "Entrepreneurship", "Other"];
-export const SKILLS = ["Python", "JavaScript", "Excel", "Research", "Writing", "Data analysis", "AI tools", "ChatGPT / LLM tools", "Graphic design", "Teaching", "Translation", "Critical thinking", "Fact checking", "Coding", "Customer support", "Project management"];
+export const SKILLS = ["Python", "JavaScript", "Excel", "Research", "Writing", "Data analysis", "AI tools", "Graphic design", "Teaching", "Translation", "Critical thinking", "Fact checking", "Coding", "Customer support", "Project management"];
 export const WORK_INTERESTS = ["AI Evaluation", "AI Data & Annotation", "Research & Fact Checking", "AI Safety & Testing", "Coding & Technical Evaluation", "Digital Operations", "Other Remote Digital Work"];
 export const WEEKLY_HOURS = ["Less than 5 hours/week", "5–10 hours/week", "10–20 hours/week", "20+ hours/week"];
 

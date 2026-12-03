@@ -32,12 +32,12 @@ function AdminTraining() {
             {data.workers.length === 0 && <tr><td colSpan={7} className="p-4 text-muted-foreground">No workers yet.</td></tr>}
             {data.workers.map((w) => (
               <tr key={w.id}>
-                <td className="p-3">{w.name || "—"}<span className="block text-xs text-muted-foreground">{w.country}</span></td>
+                <td className="p-3">{w.name || "Not available"}<span className="block text-xs text-muted-foreground">{w.country}</span></td>
                 <td className="p-3">{w.lessonsDone}/{w.lessonTotal}</td>
                 <td className="p-3">{w.practiceCompleted}</td>
-                <td className="p-3">{w.practiceCompleted ? `${w.averageQuality}%` : "—"}</td>
+                <td className="p-3">{w.practiceCompleted ? `${w.averageQuality}%` : "Not available"}</td>
                 <td className="p-3">{w.checkpointAttempts}</td>
-                <td className="p-3">{w.latestScore === null ? "—" : `${w.latestScore}%`}</td>
+                <td className="p-3">{w.latestScore === null ? "Not available" : `${w.latestScore}%`}</td>
                 <td className="p-3">{w.checkpointAttempts === 0 ? <Badge variant="secondary">Not taken</Badge> : w.passed ? <Badge>Passed</Badge> : <Badge variant="outline">Not passed</Badge>}</td>
               </tr>
             ))}

@@ -66,7 +66,7 @@ function Detail() {
       ) : o.check.qualifies ? (
         <Button onClick={onAccept} disabled={busy || o.remaining === 0 || (o.submission_deadline !== null && Date.parse(o.submission_deadline) <= Date.now())}>{busy ? "Accepting…" : o.remaining === 0 ? "All assignments taken" : o.submission_deadline && Date.parse(o.submission_deadline) <= Date.now() ? "Deadline passed" : "Accept Project"}</Button>
       ) : (
-        <p className="text-sm text-muted-foreground">{o.is_demo ? "Locked — Complete the demo assessment and DCF verification to qualify." : "Locked — Complete your AI Evaluation Specialist certification to qualify."}</p>
+        <p className="text-sm text-muted-foreground">{o.is_demo ? "Locked: Complete the demo assessment and DCF verification to qualify." : "Locked: Complete your AI Evaluation Specialist certification to qualify."}</p>
       )}
     </div>
   );

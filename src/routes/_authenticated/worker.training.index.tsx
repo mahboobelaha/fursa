@@ -5,9 +5,10 @@ import { trainingQuery } from "@/lib/training-query";
 import { pageHead } from "@/lib/metadata";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { currentTrainingModule } from "@/lib/dashboard-training";
 
 export const Route = createFileRoute("/_authenticated/worker/training/")({
-  head: () => pageHead("Training", "AI Evaluation Specialist — professional training and work simulation."),
+  head: () => pageHead("Training", "AI Evaluation Specialist: professional training and work simulation."),
   loader: ({ context }) => context.queryClient.ensureQueryData(trainingQuery),
   component: TrainingPage,
 });
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/_authenticated/worker/training/")({
 function TrainingPage() {
   const { data } = useSuspenseQuery(trainingQuery);
   const { pathway: p, modules, progress, nextLessonSlug } = data;
+  const current = currentTrainingModule(modules, progress.perModule);
   return (
     <div className="py-10 space-y-10">
       <header className="grid gap-8 lg:grid-cols-[1fr_20rem]">
@@ -36,7 +38,7 @@ function TrainingPage() {
             <div className="mt-2 h-2 rounded-full bg-secondary"><div className="h-2 rounded-full bg-primary" style={{ width: `${progress.overall}%` }} /></div>
           </div>
           <dl className="grid grid-cols-2 gap-3 text-sm">
-            <div><dt className="text-muted-foreground text-xs">Current module</dt><dd className="font-medium">Module {progress.currentModulePosition} of {modules.length}</dd></div>
+            <div><dt className="text-muted-foreground text-xs">Current module</dt><dd className="font-medium">{current ? `Module ${current.position} of ${modules.length}` : "Training complete"}</dd></div>
             <div><dt className="text-muted-foreground text-xs">Estimated duration</dt><dd className="font-medium flex items-center gap-1"><Clock size={14} />{p.estimated_duration}</dd></div>
             <div><dt className="text-muted-foreground text-xs">Modules completed</dt><dd className="font-medium">{progress.modulesCompleted}</dd></div>
             <div><dt className="text-muted-foreground text-xs">Modules remaining</dt><dd className="font-medium">{progress.modulesRemaining}</dd></div>
@@ -51,7 +53,7 @@ function TrainingPage() {
       <section className="rounded-lg border border-border bg-card p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="font-semibold">Evaluation practice & final qualification</h2>
-          <p className="section-copy text-sm mt-1">Apply the rubric to realistic AI evaluation tasks, get coaching feedback, then take the Module 1 checkpoint.</p>
+          <p className="section-copy text-sm mt-1">{current ? `Your current module: Module ${current.position}, ${current.title}. ` : "Your training is complete. "}Apply the rubric in evaluation practice, then take the final qualification when eligible.</p>
         </div>
         <Button asChild variant="outline"><Link to="/worker/practice">Open practice <ArrowRight /></Link></Button>
       </section>

@@ -57,7 +57,7 @@ function Profile() {
           <h2 className="font-semibold">{title}</h2>
           <dl className="mt-4 grid gap-3 text-sm">
             {rows.map(([k, v]) => (
-              <div key={k} className="grid grid-cols-[10rem_1fr] gap-3"><dt className="text-muted-foreground">{k}</dt><dd>{v || "—"}</dd></div>
+              <div key={k} className="grid grid-cols-[10rem_1fr] gap-3"><dt className="text-muted-foreground">{k}</dt><dd>{v || "Not available"}</dd></div>
             ))}
           </dl>
         </section>

@@ -49,7 +49,7 @@ function Earnings() {
       </div>
       <section className="rounded-lg border border-border bg-card p-6 space-y-4">
         <h2 className="font-semibold text-lg flex items-center gap-2"><Zap size={18} className="text-primary" />Payment Settings</h2>
-        <p className="text-sm text-muted-foreground">Your Lightning address will be used to receive approved Bitcoin payments. Use any wallet you choose — you stay in control.</p>
+        <p className="text-sm text-muted-foreground">Your Lightning address will be used to receive approved Bitcoin payments. Use any wallet you choose: you stay in control.</p>
         {editing ? (
           <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); submit(value); }}>
             <label htmlFor="ln" className="text-sm font-medium">Lightning Address</label>

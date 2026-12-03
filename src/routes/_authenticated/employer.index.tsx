@@ -6,6 +6,7 @@ import { organizationQuery } from "@/lib/employer-query";
 import { EmployerDashboard } from "@/components/employer-dashboard";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/metadata";
+import { DashboardPattern } from "@/components/dashboard-pattern";
 export const Route = createFileRoute("/_authenticated/employer/")({
   head: () =>
     pageHead(
@@ -19,12 +20,14 @@ function EmployerHome() {
   const { data } = useSuspenseQuery(organizationQuery);
   return (
     <div className="py-9 space-y-8">
-      <header className="flex flex-wrap justify-between gap-4 items-end">
+      <header className="ds-hero">
+        <DashboardPattern />
         <div>
           <p className="eyebrow">Home</p>
-          <h1 className="section-title mt-2">Work that opens doors.</h1>
+          <h1>Welcome back.<span>Work that opens doors.</span></h1>
+          <p className="ds-hero-copy">Connect verified ability with meaningful work. Manage your projects, submissions and participating workers.</p>
         </div>
-        <Button asChild>
+        <Button asChild className="ds-continue">
           <Link to="/employer/projects/new">
             <Plus />
             Create Project

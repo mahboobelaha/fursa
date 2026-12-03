@@ -36,7 +36,7 @@ function AdminWork() {
           <ol className="mt-4 space-y-3 text-sm">
             {a.responses.map((r) => (
               <li key={r.position} className="border-t border-border pt-3">
-                <p className="font-medium">{r.position}. {r.title} — preference: {r.preference}</p>
+                <p className="font-medium">{r.position}. {r.title}: preference: {r.preference}</p>
                 <p className="text-muted-foreground">{r.dimensions.join(", ")}</p>
                 <p className="mt-1">{r.reason}</p>
               </li>

@@ -120,7 +120,7 @@ function Row({ k, v }: { k: string; v: string | null | undefined }) {
   return (
     <div className="grid grid-cols-[9rem_1fr] gap-3">
       <dt className="text-muted-foreground">{k}</dt>
-      <dd>{v || "—"}</dd>
+      <dd>{v || "Not available"}</dd>
     </div>
   );
 }

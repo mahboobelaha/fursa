@@ -148,7 +148,7 @@ function Onboarding() {
         </>)}
         {step === 4 && (<>
           <Field label="What types of work are you interested in preparing for?">{chips("work_interests", WORK_INTERESTS)}</Field>
-          <p className="text-xs text-muted-foreground">This is only about your interests — not a qualification.</p>
+          <p className="text-xs text-muted-foreground">This is only about your interests: not a qualification.</p>
         </>)}
         {step === 5 && (<>
           <Field label="How much time can you dedicate?">

@@ -9,7 +9,7 @@ import { pageHead } from "@/lib/metadata";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/worker/checkpoint/$session")({
-  head: () => pageHead("Final qualification", "Unseen, uncoached qualification for Fursa Certified — AI Evaluation Specialist."),
+  head: () => pageHead("Final qualification", "Unseen, uncoached qualification for Fursa Certified: AI Evaluation Specialist."),
   loader: async ({ context, params }) => {
     const c = await context.queryClient.ensureQueryData(checkpointQuery(params.session));
     if (!c) throw notFound();
@@ -27,11 +27,11 @@ function Checkpoint() {
     return (
       <div className="py-10 space-y-6 max-w-3xl">
         <p className="eyebrow">Final Qualification · AI Evaluation Specialist</p>
-        <h1 className="section-title">{c.passed ? "AI Evaluation Specialist — Passed ✓" : "More Practice Required"}</h1>
+        <h1 className="section-title">{c.passed ? "AI Evaluation Specialist: Passed" : "More Practice Required"}</h1>
         <p className="text-3xl font-semibold">Qualification Score: {c.score}%</p>
         <p className="section-copy">{c.passed
-          ? "You demonstrated competency against Fursa's gold-standard tasks and earned Fursa Certified — AI Evaluation Specialist."
-          : `The passing score is ${PASS_THRESHOLD}%. Focus on the skill areas below, return to practice, and retake the qualification when ready — you will get a different set where possible.`}</p>
+          ? "You demonstrated competency against Fursa's gold-standard tasks and earned Fursa Certified: AI Evaluation Specialist."
+          : `The passing score is ${PASS_THRESHOLD}%. Focus on the skill areas below, return to practice, and retake the qualification when ready: you will get a different set where possible.`}</p>
         <section className="space-y-3">
           <h2 className="font-semibold text-lg">Skill areas</h2>
           <ul className="grid gap-3 sm:grid-cols-2">

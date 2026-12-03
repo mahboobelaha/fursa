@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/worker/training/$lesson")(
     if (!l) throw notFound();
     return { title: l.title };
   },
-  head: ({ loaderData }) => pageHead(loaderData?.title ?? "Lesson", "Module 1 — Foundations of AI Evaluation."),
+  head: ({ loaderData }) => pageHead(loaderData?.title ?? "Lesson", "Module 1: Foundations of AI Evaluation."),
   component: LessonPage,
 });
 

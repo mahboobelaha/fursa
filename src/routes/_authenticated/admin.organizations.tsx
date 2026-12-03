@@ -53,7 +53,7 @@ function Organizations() {
             return <TableRow key={org.employer_id}>
               <TableCell className="min-w-44 max-w-64 break-words font-medium"><Link className="text-primary underline-offset-4 hover:underline" to="/admin/organizations/$id" params={{ id: org.employer_id }}>{org.organization_name}</Link></TableCell>
               <TableCell className="min-w-32">{org.organization_type}</TableCell><TableCell>{org.country}</TableCell>
-              <TableCell>{website ? <Button variant="ghost" size="icon" asChild><a href={website} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${org.organization_name} website`} title={org.website}><ExternalLink size={16} /></a></Button> : "—"}</TableCell>
+              <TableCell>{website ? <Button variant="ghost" size="icon" asChild><a href={website} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${org.organization_name} website`} title={org.website}><ExternalLink size={16} /></a></Button> : "Not available"}</TableCell>
               <TableCell className="whitespace-nowrap">{new Date(org.created_at).toLocaleDateString("en-GB")}</TableCell>
               <TableCell><OrganizationStatusBadge status={org.verification?.verification_status} /></TableCell>
               <TableCell className="tabular-nums">{org.publishedProjects}</TableCell><TableCell className="tabular-nums">{org.activeAssignments}</TableCell>

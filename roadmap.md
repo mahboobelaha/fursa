@@ -42,3 +42,12 @@
 - [x] Skill Passport, demo journey and verified demo opportunity integration
 - [x] Test grading, eligibility, existing work rules and signed-out access gate (36 tests passed)
 - [ ] Verify signed-in demo completion, passport readback and accepting work — blocked: managed sign-in cannot access this user-managed Supabase project.
+
+## Universal dashboard redesign
+- [x] Shared dashboard navigation, role-specific sections, account menu and preserved sign out
+- [x] Worker Home with live progress, credential and earnings data; matching employer Home
+- [x] Consistent styling, professional-first passport and current-module copy
+- [x] Mobile, RTL, regression and preview verification
+- [x] Remove ChatGPT / LLM tools from worker signup step 4 skill choices
+
+- [ ] Signed-in dashboard data and navigation readback: blocked because managed sign-in is unavailable for the user-managed Supabase backend; screenshots used isolated sample data, not live accounts.

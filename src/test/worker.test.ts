@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { employerDisplayName, journeyStages } from "@/lib/worker-options";
+import { employerDisplayName, journeyStages, SKILLS } from "@/lib/worker-options";
+
+it("omits ChatGPT / LLM tools from signup skills while retaining AI tools", () => {
+  expect(SKILLS).not.toContain("ChatGPT / LLM tools");
+  expect(SKILLS).toContain("AI tools");
+});
 
 describe("worker identity", () => {
   it("shows employers the first name only, with no codes", () => {

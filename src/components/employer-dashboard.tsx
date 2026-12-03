@@ -27,8 +27,8 @@ export function EmployerDashboard() {
                 <div className="space-y-1.5 text-sm">
                   <p className="font-semibold text-base">{i.project}</p>
                   <p>Worker: <span className="font-medium">{i.worker}</span></p>
-                  {i.verified && <p className="flex items-center gap-1.5 text-primary"><ShieldCheck size={15} />Verified by {i.organization} ✓</p>}
-                  {i.credentials.map((c: string) => <p key={c} className="flex items-center gap-1.5"><Award size={15} className="text-primary" />{c} ✓</p>)}
+                  {i.verified && <p className="flex items-center gap-1.5 text-primary"><ShieldCheck size={15} />Verified by {i.organization}</p>}
+                  {i.credentials.map((c: string) => <p key={c} className="flex items-center gap-1.5"><Award size={15} className="text-primary" />{c}</p>)}
                   <p className="text-muted-foreground">Tasks completed: {i.done} / {i.total}{i.submittedAt && ` · Submitted ${new Date(i.submittedAt).toLocaleDateString()}`}</p>
                   <p>Payment upon approval: <span className="font-semibold">{i.payment.toLocaleString()} sats</span></p>
                 </div>

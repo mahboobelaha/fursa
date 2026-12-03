@@ -22,9 +22,11 @@ function Passport() {
     <div className="py-10 space-y-8 max-w-4xl">
       <header className="rounded-lg border border-border bg-card p-6">
         <p className="eyebrow">Fursa Skill Passport</p>
-        <h1 className="section-title mt-3">{p.name}</h1>
+        <h1 className="section-title mt-3">Your verified ability</h1>
+        <p className="section-copy mt-3">Verified skills, languages and credentials form your professional profile.</p>
+        <div className="flex flex-wrap gap-2 mt-4">{p.languages.map(language => <Badge key={language} variant="secondary">{language}</Badge>)}{p.skills.map(skill => <Badge key={skill} variant="secondary">{skill}</Badge>)}</div>
         {p.verified
-          ? <p className="mt-2 flex items-center gap-2 text-sm"><ShieldCheck size={16} className="text-primary" />Verified by {p.organization} ✓</p>
+          ? <p className="mt-2 flex items-center gap-2 text-sm"><ShieldCheck size={16} className="text-primary" />Verified by {p.organization}</p>
           : <p className="mt-2 text-sm text-muted-foreground">Partner verification not yet complete.</p>}
       </header>
 
@@ -34,7 +36,7 @@ function Passport() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <BadgeCheck className={cred ? "text-primary" : "text-muted-foreground"} size={28} strokeWidth={1.5} />
-              <p className="font-semibold text-lg">Fursa Certified — AI Evaluation Specialist{cred && " ✓"}</p>
+              <p className="font-semibold text-lg">Fursa Certified: AI Evaluation Specialist</p>
             </div>
             <Badge variant={cred ? "default" : "secondary"}>{cred ? "Active" : "In Progress"}</Badge>
           </div>
@@ -59,7 +61,7 @@ function Passport() {
         {(p.credentials as { id: string; isDemo: boolean; title: string; score: number; issuedAt: string; demonstratedSkills: string[] }[]).filter(c => c.isDemo).map(c => <article key={c.id} className="rounded-lg border border-border bg-card p-6 md:col-span-2"><Badge variant="secondary">Demonstration award · Demo projects only</Badge><h2 className="font-semibold text-lg mt-3">{c.title}</h2><dl className="grid gap-3 text-sm sm:grid-cols-2 mt-4"><Row k="Completion date" v={fmt(c.issuedAt)} /><Row k="Assessment result" v={`${c.score}% · Passed`} /></dl><div className="flex flex-wrap gap-2 mt-4">{c.demonstratedSkills.map(skill => <Badge key={skill} variant="secondary">{skill}</Badge>)}</div><Button variant="outline" asChild className="mt-4"><Link to="/worker/opportunities">View Eligible Opportunities</Link></Button></article>)}
         <article className="rounded-lg border border-border p-6">
           <h2 className="font-semibold">Professional background</h2>
-          <p className="text-sm mt-3">{p.background?.areas.join(", ") || "—"}</p>
+          <p className="text-sm mt-3">{p.background?.areas.join(", ") || "Not available"}</p>
           <p className="text-sm text-muted-foreground mt-2">{p.background?.education}</p>
           {p.background?.description && <p className="section-copy text-sm mt-3">{p.background.description}</p>}
         </article>

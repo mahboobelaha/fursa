@@ -134,7 +134,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   // The homepage renders its own navigation inside the hero.
-  const isHome = useRouterState({ select: (s) => s.location.pathname === "/" });
+  const isHome = useRouterState({ select: (s) => s.location.pathname === "/" || /^\/(worker|employer|admin|dashboard|onboarding)(\/|$)/.test(s.location.pathname) });
 
   return (
     <QueryClientProvider client={queryClient}>

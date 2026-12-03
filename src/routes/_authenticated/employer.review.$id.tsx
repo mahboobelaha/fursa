@@ -111,14 +111,14 @@ function ReviewBody() {
           {w.verified && (
             <p className="flex items-center gap-1.5 text-sm text-primary">
               <ShieldCheck size={16} />
-              Verified by {w.organization} ✓
+              Verified by {w.organization}
             </p>
           )}
           {w.credentials.map((c: { title: string; score: number }) => (
             <div key={c.title} className="text-sm">
               <p className="flex items-center gap-1.5 font-medium">
                 <Award size={16} className="text-primary" />
-                {c.title} ✓
+                {c.title}
               </p>
               <p className="text-muted-foreground ml-6">Qualification Score: {c.score}%</p>
             </div>
@@ -127,11 +127,11 @@ function ReviewBody() {
         <dl className="grid grid-cols-2 gap-4 text-sm">
           <div>
             <dt className="text-muted-foreground">Availability</dt>
-            <dd className="mt-1">{w.availability || "—"}</dd>
+            <dd className="mt-1">{w.availability || "Not available"}</dd>
           </div>
           <div>
             <dt className="text-muted-foreground">Languages</dt>
-            <dd className="mt-1">{w.languages.join(", ") || "—"}</dd>
+            <dd className="mt-1">{w.languages.join(", ") || "Not available"}</dd>
           </div>
           <div className="col-span-2">
             <dt className="text-muted-foreground">Relevant Skills</dt>
@@ -301,7 +301,7 @@ function ReviewBody() {
             <dt className="text-muted-foreground">Destination</dt>
             <dd>
               {s.hasPayoutAddress
-                ? "Worker Lightning Address ✓"
+                ? "Worker Lightning Address"
                 : "Worker has not added a Lightning address yet"}
             </dd>
           </dl>

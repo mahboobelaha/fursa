@@ -1,5 +1,7 @@
 import { createFileRoute, redirect, Outlet } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { accountQuery } from "@/lib/account-query";
+import { DashboardShell } from "@/components/dashboard-shell";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -7,5 +9,6 @@ export const Route = createFileRoute("/_authenticated")({
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ to: "/auth" });
   },
-  component: Outlet,
+  loader: ({ context }) => context.queryClient.ensureQueryData(accountQuery),
+  component: () => <DashboardShell><Outlet /></DashboardShell>,
 });

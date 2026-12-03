@@ -1,121 +1,53 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { Check, Lock, ArrowRight, Award, BriefcaseBusiness, ShieldCheck, Sparkles, Wallet, GraduationCap, ClipboardCheck, UserRound } from "lucide-react";
-import { workerProfileQuery } from "@/lib/worker-query";
-import { journeyStages } from "@/lib/worker-options";
-import { pageHead } from "@/lib/metadata";
-import { myVerificationQuery, STATUS_TEXT } from "@/lib/verification-query";
-import { trainingQuery } from "@/lib/training-query";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { DemoJourney } from "@/components/demo-journey";
-import { demoAcademyQuery } from "@/lib/demo-query";
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { Check, Lock, ArrowRight, ChevronRight, ShieldCheck, Zap } from 'lucide-react';
+import { workerProfileQuery } from '@/lib/worker-query';
+import { pageHead } from '@/lib/metadata';
+import { myVerificationQuery, STATUS_TEXT } from '@/lib/verification-query';
+import { trainingQuery } from '@/lib/training-query';
+import { passportQuery, payoutQuery, myWorkQuery } from '@/lib/work-query';
+import { currentTrainingModule } from '@/lib/dashboard-training';
+import { journeyLabels } from '@/lib/dashboard-navigation';
+import { Button } from '@/components/ui/button';
+import { DemoJourney } from '@/components/demo-journey';
+import { demoAcademyQuery } from '@/lib/demo-query';
+import { DashboardPattern } from '@/components/dashboard-pattern';
 
-export const Route = createFileRoute("/_authenticated/worker/")({
-  head: () => pageHead("Worker home", "Your Fursa journey from verification to paid digital work."),
-  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(myVerificationQuery), context.queryClient.ensureQueryData(trainingQuery), context.queryClient.ensureQueryData(demoAcademyQuery)]),
+export const Route = createFileRoute('/_authenticated/worker/')({
+  head: () => pageHead('Worker home', 'Your Fursa journey from verification to paid digital work.'),
+  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(myVerificationQuery), context.queryClient.ensureQueryData(trainingQuery), context.queryClient.ensureQueryData(demoAcademyQuery), context.queryClient.ensureQueryData(passportQuery), context.queryClient.ensureQueryData(payoutQuery), context.queryClient.ensureQueryData(myWorkQuery)]),
   component: WorkerHome,
 });
 
-const STATUS_LABEL = { completed: "Completed", next: "Next step", "not-started": "Not started", locked: "Locked" } as const;
-
 function WorkerHome() {
   const { data: p } = useSuspenseQuery(workerProfileQuery);
-  if (!p) return null;
   const { data: v } = useSuspenseQuery(myVerificationQuery);
   const { data: t } = useSuspenseQuery(trainingQuery);
-  const verified = v.status === "verified";
-  const lessonLink = t.nextLessonSlug ? <Link to="/worker/training/$lesson" params={{ lesson: t.nextLessonSlug }}>Continue Training</Link> : <Link to="/worker/training">View Training</Link>;
-  const stages = journeyStages(p, v.status);
-  const cards = [
-    { icon: UserRound, title: "Profile", status: "completed", body: "Your private profile is complete." },
-    verified
-      ? { icon: ShieldCheck, title: "Verification", status: "completed", label: "Verified ✓", body: `Verified by ${v.organization}.` }
-      : { icon: ShieldCheck, title: "Verification", status: "next", label: v.status === "not_submitted" ? undefined : STATUS_TEXT[v.status], body: v.status === "pending" ? `${v.organization} is reviewing your profile.` : "Get verified by a trusted Fursa partner.", action: <Button size="sm" asChild><Link to="/worker/verification">{v.status === "not_submitted" ? "Start Verification" : "View Verification"}</Link></Button> },
-    { icon: GraduationCap, title: "Training", status: verified ? "next" : "not-started", body: "AI Evaluation Specialist — learn the skills needed to evaluate and improve AI systems.", action: <Button size="sm" variant="outline" asChild>{lessonLink}</Button> },
-    { icon: ClipboardCheck, title: "Assessment", status: "locked", body: "Complete the required training to unlock your assessment." },
-    { icon: Award, title: "Credential", status: "locked", body: "Earn a verified Fursa credential after demonstrating your skills." },
-    { icon: BriefcaseBusiness, title: "Work", status: "locked", body: "Qualified workers can access paid opportunities matching their verified skills." },
-    { icon: Wallet, title: "Earnings", status: "locked", body: "Your earnings from completed work will appear here.", extra: "0 sats" },
-  ] as const;
-  return (
-    <div className="py-10 space-y-12">
-      <header>
-        <p className="eyebrow">Worker</p>
-        <h1 className="section-title mt-3">Welcome back, {p.first_name}</h1>
-        <p className="section-copy mt-3">Your pathway to digital work starts here.</p>
-      </header>
-
-      <DemoJourney />
-      <ol className="grid grid-cols-7 gap-2" aria-label="Your journey">
-        {stages.map((s) => (
-          <li key={s.key} className="text-center">
-            <div className={`h-1.5 rounded-full ${s.status === "completed" ? "bg-primary" : s.status === "next" ? "bg-primary/50" : "bg-border"}`} />
-            <p className={`mt-2 text-xs font-medium ${s.status === "locked" ? "text-muted-foreground" : ""}`}>{s.label}</p>
-          </li>
-        ))}
-      </ol>
-
-      <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {cards.map((c, i) => (
-          <article key={c.title} className={`rounded-lg border border-border p-5 bg-card ${c.status === "locked" ? "opacity-75" : ""} ${c.status === "next" ? "ring-1 ring-primary" : ""}`}>
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-muted-foreground">{i + 1}. {c.title}</span>
-              <Badge variant={c.status === "next" ? "default" : "secondary"} className="gap-1">
-                {c.status === "completed" && <Check size={12} />}
-                {c.status === "locked" && <Lock size={12} />}
-                {("label" in c && c.label) || STATUS_LABEL[c.status as keyof typeof STATUS_LABEL]}
-              </Badge>
-            </div>
-            <c.icon className="text-primary mt-4" size={24} strokeWidth={1.5} />
-            {"extra" in c && <p className="text-2xl font-semibold mt-3">{c.extra}</p>}
-            <p className="section-copy text-sm mt-3">{c.body}</p>
-            {"action" in c && <div className="mt-4">{c.action}</div>}
-          </article>
-        ))}
-      </section>
-
-      <section className="grid gap-4 md:grid-cols-2">
-        <article className="rounded-lg border border-border p-6">
-          <h2 className="font-semibold">Your Profile</h2>
-          <dl className="mt-4 grid gap-3 text-sm">
-            <Row k="Education" v={`${p.education_level} · ${p.field_of_study}`} />
-            <Row k="Professional areas" v={p.experience_areas.join(", ")} />
-            <Row k="Top skills" v={p.skills.slice(0, 5).join(", ")} />
-            <Row k="Languages" v={[p.preferred_language, ...p.other_languages].join(", ")} />
-            <Row k="Country" v={p.country} />
-          </dl>
-          <Button variant="outline" size="sm" className="mt-5" asChild><Link to="/onboarding">Edit Profile</Link></Button>
-        </article>
-        <article className="rounded-lg border border-border p-6">
-          <h2 className="font-semibold">Your Current Pathway</h2>
-          <p className="mt-4 text-lg font-medium">AI Evaluation Specialist</p>
-          <p className="text-sm text-muted-foreground mt-1">Module {t.progress.currentModulePosition} of {t.modules.length}</p>
-          <div className="mt-4 h-2 rounded-full bg-secondary"><div className="h-2 rounded-full bg-primary" style={{ width: `${t.progress.overall}%` }} /></div>
-          <p className="text-xs text-muted-foreground mt-2">Progress: {t.progress.overall}%</p>
-          <Button size="sm" className="mt-5" asChild>{lessonLink}</Button>
-        </article>
-        <article className="rounded-lg border border-border p-6">
-          <h2 className="font-semibold">Credentials</h2>
-          <Award className="text-muted-foreground mt-4" size={22} />
-          <p className="mt-3 font-medium">No credentials yet</p>
-          <p className="section-copy text-sm mt-1">Complete training and assessments to build your verified skill profile.</p>
-        </article>
-        <article className="rounded-lg border border-border p-6">
-          <h2 className="font-semibold">Opportunities</h2>
-          <Sparkles className="text-muted-foreground mt-4" size={22} />
-          <p className="mt-3 font-medium">Opportunities unlock as you become certified.</p>
-        </article>
-      </section>
-    </div>
-  );
-}
-
-function Row({ k, v }: { k: string; v: string }) {
-  return (
-    <div className="grid grid-cols-[9rem_1fr] gap-3">
-      <dt className="text-muted-foreground">{k}</dt>
-      <dd>{v || "—"}</dd>
-    </div>
-  );
+  const { data: passport } = useSuspenseQuery(passportQuery);
+  const { data: earnings } = useSuspenseQuery(payoutQuery);
+  const { data: work } = useSuspenseQuery(myWorkQuery);
+  if (!p) return null;
+  const verified = v.status === 'verified';
+  const credential = passport.credentials.find((c: { slug: string; isDemo: boolean }) => c.slug === 'ai-evaluation-specialist' && !c.isDemo);
+  const current = currentTrainingModule(t.modules, t.progress.perModule);
+  const lastCompleted = [...t.modules].reverse().find(module => t.progress.perModule.find(item => item.id === module.id)?.complete);
+  const percentages = [t.progress.overall, credential ? 100 : 0, credential ? 100 : 0, work.length ? 100 : 0, earnings.paid > 0 ? 100 : 0];
+  const descriptions = [current ? `In progress · Module ${current.position} of ${t.modules.length} next` : 'Training complete', credential ? 'Qualification passed' : 'Final qualification after training', credential ? 'Fursa credential earned' : 'Earn your Fursa credential', work.length ? `${work.length} assignment${work.length === 1 ? '' : 's'}` : 'Paid remote projects', 'Bitcoin to your own wallet'];
+  return <div className="ds-home">
+    <section className="ds-hero">
+      <DashboardPattern/>
+      <div><p className="eyebrow">{t.pathway.title} pathway</p><h1>Welcome back, {p.first_name}.<span>{current ? 'Your next step is ready.' : 'Your next chapter is ready.'}</span></h1><p className="ds-hero-copy">{lastCompleted ? `You finished Module ${lastCompleted.position}, ${lastCompleted.title}. ` : 'Your learning journey starts here. '}{current ? `Up next: Module ${current.position} of ${t.modules.length}.` : 'Your training is complete. Explore evaluation practice and your Skill Passport.'}</p>
+        <div className="ds-hero-actions"><Button asChild className="ds-continue">{t.nextLessonSlug ? <Link to="/worker/training/$lesson" params={{lesson:t.nextLessonSlug}}>{current ? `Continue to Module ${current.position}` : 'View training'}<span><ChevronRight/></span></Link> : <Link to="/worker/training">View training<span><ChevronRight/></span></Link>}</Button><Button asChild variant="outline" className="ds-practice"><Link to="/worker/practice">Open evaluation practice</Link></Button></div>
+      </div>
+      <div className="ds-hero-stats"><div className="ds-ring" role="img" aria-label={`${t.progress.overall}% training complete`}><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" strokeWidth="7" className="ds-ring-track"/><circle cx="60" cy="60" r="52" fill="none" strokeWidth="7" className="ds-ring-value" pathLength="100" strokeDasharray={`${t.progress.overall} 100`}/></svg><strong>{t.progress.overall}%</strong></div><dl><div><dt>Modules complete</dt><dd>{t.progress.modulesCompleted} of {t.modules.length}</dd></div><div><dt>Estimated time</dt><dd>{t.pathway.estimated_duration}</dd></div></dl></div>
+    </section>
+    <section className="ds-card"><div className="ds-card-header"><h2>Your journey</h2>{p.onboarding_completed && verified ? <span className="ds-pill"><Check size={14}/>Set up complete: profile done, verified by {v.organization}</span> : <Link className="ds-pill" to="/worker/verification">{v.status === 'not_submitted' ? 'Next: complete verification' : `Verification: ${STATUS_TEXT[v.status]}`}<ArrowRight size={14}/></Link>}</div><ol className="ds-journey">{journeyLabels.map((label,i) => <li key={label}><div className={`ds-progress ${i === 4 ? 'ds-gold' : ''}`}><progress max={100} value={percentages[i] ?? 0} aria-label={`${label} progress`}/></div><small>{String(i+1).padStart(2,'0')}</small><h3>{label}{i === 4 && <span className="ds-bitcoin"> ₿</span>}</h3><p>{descriptions[i]}</p></li>)}</ol></section>
+    <section className="ds-home-grid">
+      <article className="ds-card ds-featured"><div className="ds-card-header"><span>Skill Passport</span><span className="ds-pill">{credential ? 'Earned' : 'In progress'}</span></div><h2>{t.pathway.credential_title.replace(/\s*—\s*/g, ': ')}</h2><p className="flex items-start gap-2 text-sm"><ShieldCheck size={20} className="text-primary"/>{verified ? `Identity verified by ${v.organization}` : 'Identity verification pending'}</p><p className="section-copy">{credential ? 'Your credential demonstrates your verified AI evaluation skills.' : 'Finish training and pass the final qualification to earn this credential.'}</p><Link to="/worker/credentials">View your passport <ArrowRight size={16}/></Link></article>
+      <article className="ds-card"><div className="ds-card-header"><span>Earnings</span><Zap size={22} className="ds-bitcoin"/></div><h2 className="ds-balance">{earnings.paid.toLocaleString()} sats</h2><p className="text-sm text-muted-foreground">Paid earnings{earnings.ready > 0 && ` · ${earnings.ready.toLocaleString()} sats ready for payment`}</p><p className="section-copy">Paid in Bitcoin to a wallet you control. No bank account needed. Payments start once you are certified and working on projects.</p><Link to="/worker/earnings">How Bitcoin payments work <ArrowRight size={16}/></Link></article>
+      <article className="ds-card"><div className="ds-card-header"><span>Opportunities</span>{!credential && <span className="ds-pill"><Lock size={12}/>After certification</span>}</div><h2>Paid AI evaluation projects</h2><p className="section-copy">Remote projects from employer partners, matched to your verified skills and languages.</p><Link to="/worker/opportunities">{credential ? 'Explore opportunities' : 'See what to expect'} <ArrowRight size={16}/></Link></article>
+    </section>
+    <section className="ds-privacy"><span className="ds-privacy-icon"><ShieldCheck/></span><div><strong>Private identity. Verified ability.</strong><p>Employers see your first name or chosen display name and professional skills, not your last name, contact details or exact location.</p></div><Link to="/worker/profile">Privacy settings <ArrowRight size={16}/></Link></section>
+    <DemoJourney/>
+  </div>;
 }

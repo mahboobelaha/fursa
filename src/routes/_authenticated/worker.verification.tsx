@@ -85,7 +85,7 @@ function VerificationPage() {
       <div className="flex items-start gap-3 text-sm">
         <LockKeyhole className="text-primary shrink-0" size={20} />
         <p className="section-copy">
-          No passports, ID documents, selfies or biometric data are needed. Employers will only see your first name and “Verified by {v.organization} ✓”.
+          No passports, ID documents, selfies or biometric data are needed. Employers will only see your first name and “Verified by {v.organization}”.
         </p>
       </div>
     </div>

@@ -10,3 +10,8 @@
 - [x] Worker home with journey, supporting cards, navigation and placeholder sections
 - [ ] Verify onboarding end to end signed in — blocked: browser sign-in unavailable for this external Supabase project.
 - Employer review, approval, revision, payment-ready, worker Lightning address (done)
+## Hackathon demo
+- [ ] Separate demo academy and two interactive tracks
+- [ ] Persist private progress and assessment results; issue demo-only credentials
+- [ ] Skill Passport, demo journey and verified demo opportunity integration
+- [ ] Test grading, eligibility and signed-in flow

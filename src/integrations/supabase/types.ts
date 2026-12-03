@@ -133,6 +133,82 @@ export type Database = {
           },
         ]
       }
+      demo_training_answers: {
+        Row: {
+          assessment_answers: number[]
+          created_at: string
+          practice_answer: number
+          practice_feedback: string
+          track_slug: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assessment_answers: number[]
+          created_at?: string
+          practice_answer: number
+          practice_feedback: string
+          track_slug: string
+          updated_at?: string
+        }
+        Update: {
+          assessment_answers?: number[]
+          created_at?: string
+          practice_answer?: number
+          practice_feedback?: string
+          track_slug?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "demo_training_answers_track_slug_fkey"
+            columns: ["track_slug"]
+            isOneToOne: true
+            referencedRelation: "demo_training_tracks"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
+      demo_training_tracks: {
+        Row: {
+          assessment: NonNullable<Json>
+          created_at: string
+          description: string
+          duration: string
+          lesson: string
+          practice: NonNullable<Json>
+          skills: string[]
+          slug: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assessment: NonNullable<Json>
+          created_at?: string
+          description: string
+          duration: string
+          lesson: string
+          practice: NonNullable<Json>
+          skills: string[]
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assessment?: NonNullable<Json>
+          created_at?: string
+          description?: string
+          duration?: string
+          lesson?: string
+          practice?: NonNullable<Json>
+          skills?: string[]
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       opportunities: {
         Row: {
           created_at: string
@@ -141,6 +217,7 @@ export type Database = {
           estimated_time: string
           evaluation_criteria: string[]
           id: string
+          is_demo: boolean
           payment_sats: number
           required_credential_slug: string | null
           required_language: string | null
@@ -161,6 +238,7 @@ export type Database = {
           estimated_time: string
           evaluation_criteria?: string[]
           id?: string
+          is_demo?: boolean
           payment_sats: number
           required_credential_slug?: string | null
           required_language?: string | null
@@ -180,6 +258,7 @@ export type Database = {
           estimated_time?: string
           evaluation_criteria?: string[]
           id?: string
+          is_demo?: boolean
           payment_sats?: number
           required_credential_slug?: string | null
           required_language?: string | null
@@ -835,7 +914,9 @@ export type Database = {
         Row: {
           created_at: string
           credential_slug: string
+          demonstrated_skills: string[]
           id: string
+          is_demo: boolean
           issued_at: string
           score: number
           session_id: string | null
@@ -847,7 +928,9 @@ export type Database = {
         Insert: {
           created_at?: string
           credential_slug: string
+          demonstrated_skills?: string[]
           id?: string
+          is_demo?: boolean
           issued_at?: string
           score: number
           session_id?: string | null
@@ -858,7 +941,9 @@ export type Database = {
         Update: {
           created_at?: string
           credential_slug?: string
+          demonstrated_skills?: string[]
           id?: string
+          is_demo?: boolean
           issued_at?: string
           score?: number
           session_id?: string | null
@@ -876,6 +961,104 @@ export type Database = {
           },
           {
             foreignKeyName: "worker_credentials_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "worker_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      worker_demo_attempts: {
+        Row: {
+          answers: number[]
+          created_at: string
+          id: string
+          passed: boolean
+          score: number
+          track_slug: string
+          updated_at: string
+          worker_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers: number[]
+          created_at?: string
+          id?: string
+          passed: boolean
+          score: number
+          track_slug: string
+          updated_at?: string
+          worker_id: string
+        }
+        Update: {
+          answers?: number[]
+          created_at?: string
+          id?: string
+          passed?: boolean
+          score?: number
+          track_slug?: string
+          updated_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_demo_attempts_track_slug_fkey"
+            columns: ["track_slug"]
+            isOneToOne: false
+            referencedRelation: "demo_training_tracks"
+            referencedColumns: ["slug"]
+          },
+          {
+            foreignKeyName: "worker_demo_attempts_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "worker_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      worker_demo_progress: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          practice_attempts: number
+          practice_passed: boolean
+          stage: number
+          track_slug: string
+          updated_at: string
+          worker_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          practice_attempts?: number
+          practice_passed?: boolean
+          stage?: number
+          track_slug: string
+          updated_at?: string
+          worker_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          practice_attempts?: number
+          practice_passed?: boolean
+          stage?: number
+          track_slug?: string
+          updated_at?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_demo_progress_track_slug_fkey"
+            columns: ["track_slug"]
+            isOneToOne: false
+            referencedRelation: "demo_training_tracks"
+            referencedColumns: ["slug"]
+          },
+          {
+            foreignKeyName: "worker_demo_progress_worker_id_fkey"
             columns: ["worker_id"]
             isOneToOne: false
             referencedRelation: "worker_profiles"

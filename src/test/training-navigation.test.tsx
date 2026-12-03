@@ -1,0 +1,114 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ComponentType } from "react";
+
+const state = vi.hoisted(() => ({
+  params: { task: "first", track: "ai-evaluation-specialist", lesson: "first" },
+  stage: 0,
+  submit: vi.fn(),
+  invalidate: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock("@tanstack/react-router", () => ({
+  createFileRoute: () => (options: { component: ComponentType }) => ({ options, useParams: () => state.params }),
+  Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
+  notFound: vi.fn(), useNavigate: () => vi.fn(),
+}));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: () => state.submit }));
+vi.mock("@tanstack/react-query", () => ({
+  useQueryClient: () => ({ invalidateQueries: state.invalidate }),
+  useSuspenseQuery: (q: { kind: string }) => ({ data: q.kind === "demo" ? [{
+    slug: state.params.track, title: "Demo", skills: [], lesson: "Lesson", progress: { stage: state.stage },
+    practice: { prompt: "Practice prompt", options: ["A", "B"] },
+    assessment: [{ prompt: "First assessment", options: ["A", "B"] }, { prompt: "Second assessment", options: ["A", "B"] }],
+  }] : q.kind === "lesson" ? {
+    id: state.params.lesson, title: "Lesson", steps: [
+      { type: "check", question: "First check", options: ["A", "B"], answer: 0, explain: "Feedback" },
+      { type: "check", question: "Second check", options: ["A", "B"], answer: 1, explain: "Feedback" },
+    ], tasks: [], siblings: [], position: 1, module: { position: 1 },
+  } : {
+    id: state.params.task, slug: state.params.task, shownA: "Response one", shownB: "Response two", flipped: false,
+    rubric_dimensions: ["accuracy"], difficulty: "easy", instructions: "", user_prompt: state.params.task,
+    index: 1, total: 3, nextSlug: "next",
+  } }),
+}));
+vi.mock("@/lib/evaluation-query", () => ({ practiceOverviewQuery: { queryKey: ["practice-overview"] }, practiceTaskQuery: () => ({ kind: "practice" }) }));
+vi.mock("@/lib/evaluation.functions", () => ({ submitPracticeEvaluation: vi.fn() }));
+vi.mock("@/lib/demo-query", () => ({ demoAcademyQuery: { kind: "demo", queryKey: ["worker", "demo-academy"] } }));
+vi.mock("@/lib/demo.functions", () => ({ saveDemoStage: vi.fn() }));
+vi.mock("@/lib/training-query", () => ({ lessonQuery: () => ({ kind: "lesson" }), trainingQuery: {} }));
+vi.mock("@/lib/training.functions", () => ({ completeLesson: vi.fn(), submitPractice: vi.fn() }));
+import { Route as PracticeRoute } from "../routes/_authenticated/worker.practice.$task";
+import { Route as DemoRoute } from "../routes/_authenticated/worker.training.demo.$track";
+import { Route as LessonRoute } from "../routes/_authenticated/worker.training.$lesson";
+
+// The router stub keeps the same page mounted while changing parameters, as real navigation does.
+const PracticePage = PracticeRoute.options.component as ComponentType;
+const DemoPage = DemoRoute.options.component as ComponentType;
+const LessonPage = LessonRoute.options.component as ComponentType;
+beforeEach(() => { state.params = { task: "first", track: "ai-evaluation-specialist", lesson: "first" }; state.stage = 0; state.submit.mockReset(); state.invalidate.mockClear(); });
+afterEach(cleanup);
+
+describe("training answer isolation", () => {
+  it("requires a fresh response on every subsequent official practice task", async () => {
+    state.submit.mockResolvedValue({ preferenceCorrect: true, score: 100, expectedShown: "a", identified: [], missed: [], extra: [], explanation: "Expert feedback" });
+    const view = render(<PracticePage />);
+    for (const slug of ["first", "second", "third"]) {
+      state.params.task = slug;
+      view.rerender(<PracticePage />);
+      expect(screen.getByRole("textbox")).toHaveValue("");
+      expect(screen.getAllByRole("radio").every(input => !(input as HTMLInputElement).checked)).toBe(true);
+      expect(screen.getByRole("button", { name: "Submit evaluation" })).toBeDisabled();
+      fireEvent.click(screen.getAllByRole("radio")[0] as HTMLElement);
+      fireEvent.change(screen.getByRole("textbox"), { target: { value: `A fresh explanation for ${slug}` } });
+      fireEvent.click(screen.getByRole("button", { name: "Submit evaluation" }));
+      await waitFor(() => expect(screen.queryByRole("button", { name: "Submit evaluation" })).toBeNull());
+    }
+    expect(state.submit.mock.calls.map(call => call[0].data.taskId)).toEqual(["first", "second", "third"]);
+  });
+  it("resets lesson steps and completion gates on navigation and Back", () => {
+    const view = render(<LessonPage />);
+    fireEvent.click(screen.getByRole("button", { name: "A" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByRole("button", { name: "Complete lesson" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+    state.params.lesson = "second";
+    view.rerender(<LessonPage />);
+    expect(screen.getByRole("button", { name: "Back" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "A" })).toBeEnabled();
+  });
+  it.each(["ai-essentials", "ai-evaluation-specialist"])("keeps %s practice feedback separate and requires both assessment choices", async track => {
+    state.params.track = track;
+    state.submit.mockImplementation(({ data }: { data: { action: string } }) => Promise.resolve(data.action === "learn" ? { feedback: "Lesson completed.", score: null, passed: false } : data.action === "practice" ? { feedback: "Correct. Expert feedback.", score: null, passed: true } : { feedback: "More practice required.", score: 50, passed: false }));
+    render(<DemoPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Continue to Practice" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Check answer" })).toBeDisabled());
+    expect(screen.queryByRole("status")).toBeNull();
+    fireEvent.click(screen.getAllByRole("radio")[0] as HTMLElement);
+    fireEvent.click(screen.getByRole("button", { name: "Check answer" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Continue to Assessment" })).toBeEnabled());
+    expect(screen.queryByRole("button", { name: "Submit assessment" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Continue to Assessment" }));
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getAllByRole("radio").every(input => !(input as HTMLInputElement).checked)).toBe(true);
+    fireEvent.click(screen.getAllByRole("radio")[0] as HTMLElement);
+    expect(screen.getByRole("button", { name: "Submit assessment" })).toBeDisabled();
+    fireEvent.click(screen.getAllByRole("radio")[3] as HTMLElement);
+    fireEvent.click(screen.getByRole("button", { name: "Submit assessment" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Retry assessment" })).toBeEnabled());
+    expect(state.submit.mock.calls[2]?.[0].data.answers).toEqual([0, 1]);
+    fireEvent.click(screen.getByRole("button", { name: "Retry assessment" }));
+    expect(screen.getAllByRole("radio").every(input => !(input as HTMLInputElement).checked)).toBe(true);
+    expect(screen.getByRole("button", { name: "Submit assessment" })).toBeDisabled();
+  });
+  it("replays a completed demo with empty inputs instead of auto-completing it", async () => {
+    state.stage = 3;
+    state.submit.mockResolvedValue({ feedback: "Lesson completed.", score: null, passed: false });
+    render(<DemoPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Practice again" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to Practice" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Check answer" })).toBeDisabled());
+    expect(screen.getAllByRole("radio").every(input => !(input as HTMLInputElement).checked)).toBe(true);
+  });
+});

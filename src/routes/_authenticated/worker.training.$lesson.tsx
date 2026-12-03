@@ -23,6 +23,11 @@ export const Route = createFileRoute("/_authenticated/worker/training/$lesson")(
 type Task = NonNullable<Awaited<ReturnType<NonNullable<ReturnType<typeof lessonQuery>["queryFn"]>>>>["tasks"][number];
 
 function LessonPage() {
+  const { lesson } = Route.useParams();
+  return <LessonPageBody key={lesson} />;
+}
+
+function LessonPageBody() {
   const { lesson: slug } = Route.useParams();
   const { data: l } = useSuspenseQuery(lessonQuery(slug));
   const [i, setI] = useState(0);
@@ -38,9 +43,10 @@ function LessonPage() {
   const nextLesson = l.siblings.find((s) => s.position === l.position + 1);
 
   async function finish() {
+    if (!l) return;
     setSaving(true);
     try {
-      await complete({ data: { lessonId: l!.id } });
+      await complete({ data: { lessonId: l.id } });
       await qc.invalidateQueries({ queryKey: ["training"] });
       await qc.invalidateQueries({ queryKey: ["training-lesson"] });
       toast.success("Lesson complete");
@@ -62,7 +68,7 @@ function LessonPage() {
         {step && <Step step={step} tasks={l.tasks} onDone={() => setStepDone(true)} />}
       </div>
       <div className="mt-8 flex justify-between gap-3">
-        <Button variant="outline" disabled={i === 0} onClick={() => { setI(i - 1); setStepDone(true); }}><ArrowLeft />Back</Button>
+        <Button variant="outline" disabled={i === 0} onClick={() => { setI(i - 1); setStepDone(false); }}><ArrowLeft />Back</Button>
         {last
           ? <Button disabled={(gated && !stepDone) || saving} onClick={finish}>{l.completed ? "Continue" : "Complete lesson"} <ArrowRight /></Button>
           : <Button disabled={gated && !stepDone} onClick={() => { setI(i + 1); setStepDone(false); }}>Continue <ArrowRight /></Button>}

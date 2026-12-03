@@ -21,6 +21,11 @@ export const Route = createFileRoute("/_authenticated/worker/practice/$task")({
 type Result = Awaited<ReturnType<typeof submitPracticeEvaluation>>;
 
 function PracticeTask() {
+  const { task } = Route.useParams();
+  return <PracticeTaskBody key={task} />;
+}
+
+function PracticeTaskBody() {
   const { task: slug } = Route.useParams();
   const { data: t } = useSuspenseQuery(practiceTaskQuery(slug));
   const submit = useServerFn(submitPracticeEvaluation);
@@ -36,7 +41,7 @@ function PracticeTask() {
         <span>Task {t.index} of {t.total}</span>
       </div>
       <div className="h-1.5 rounded-full bg-secondary"><div className="h-1.5 rounded-full bg-primary" style={{ width: `${(t.index / Math.max(t.total, 1)) * 100}%` }} /></div>
-      <EvaluationWorkspace key={round} task={t} label="Practice mode" locked={!!result}
+      <EvaluationWorkspace key={`${t.id}-${round}`} task={t} label="Practice mode" locked={!!result}
         onSubmit={async (s) => {
           const r = await submit({ data: { taskId: t.id, flipped: t.flipped, ...s } });
           setResult(r);

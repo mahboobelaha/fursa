@@ -40,7 +40,6 @@ export const saveDemoStage = createServerFn({ method: "POST" })
     ]);
     if (reference.error || curriculum.error || progress.error || !reference.data || !curriculum.data) throw new Error("Could not load this training.");
     const current = progress.data;
-    if (current?.completed_at) return { feedback: "Already completed — your demo credential is saved.", score: 100, passed: true };
     let stage = current?.stage ?? 0;
     let practicePassed = current?.practice_passed ?? false;
     let practiceAttempts = current?.practice_attempts ?? 0;
@@ -53,6 +52,7 @@ export const saveDemoStage = createServerFn({ method: "POST" })
       const practice = curriculum.data.practice as { options: string[] };
       if (!practice.options[data.choice]) throw new Error("Choose a valid answer.");
       const correct = data.choice === reference.data.practice_answer;
+      passed = correct;
       practiceAttempts += 1;
       practicePassed = practicePassed || correct;
       stage = correct ? Math.max(stage, 2) : stage;
@@ -74,7 +74,7 @@ export const saveDemoStage = createServerFn({ method: "POST" })
         stage = 3;
       }
     }
-    const saved = await db.from("worker_demo_progress").upsert({ worker_id: context.userId, track_slug: data.track, stage, practice_passed: practicePassed, practice_attempts: practiceAttempts, completed_at: stage === 3 ? new Date().toISOString() : null }, { onConflict: "worker_id,track_slug" });
+    const saved = await db.from("worker_demo_progress").upsert({ worker_id: context.userId, track_slug: data.track, stage, practice_passed: practicePassed, practice_attempts: practiceAttempts, completed_at: current?.completed_at ?? (stage === 3 ? new Date().toISOString() : null) }, { onConflict: "worker_id,track_slug" });
     if (saved.error) throw new Error("Could not save progress. Please retry.");
     return { feedback, score, passed };
   });

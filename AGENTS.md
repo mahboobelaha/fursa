@@ -43,3 +43,4 @@ use the editor.
 - Public pages (/about, /partners, /pathways, /auth, /reset-password) use the homepage look via .fz-page and the fz-* classes/tokens in src/styles.css plus building blocks in src/components/fz-site.tsx, so every marketing page stays visually consistent with the homepage.
 - The homepage "How it works" steps and /pathways share src/components/journey-showcase.tsx, which shows coded mockups of real Fursa screens (no screenshots) so they stay crisp and match the design.
 - Keep demo curriculum, hidden references, progress and attempts separate from official training; demo.functions.ts grades server-side after worker checks and issues explicitly tagged demo credentials, while exact credential slugs restrict demo access to demo opportunities.
+- Key training players by lesson/task identity and keep demo display stages separate from saved milestones, so answers and feedback never carry into a new question and replay does not revoke earned credentials.

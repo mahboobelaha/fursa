@@ -1,4 +1,9 @@
 # Fursa foundation
+## Training response regression
+- [x] Isolate answers and results between official practice tasks and lessons
+- [x] Keep demo feedback in its own stage and support replay without replacing earned credentials
+- [x] Run screen-interaction regression tests (41 tests pass); preview builds and signed-out access gate checked
+- [ ] Verify training fixes signed in against persisted progress — blocked: managed sign-in is unavailable for the user-managed Supabase project.
 - [x] Public homepage and visual identity
 - [x] Worker and employer signup/sign-in
 - [x] Secure worker, employer and admin roles

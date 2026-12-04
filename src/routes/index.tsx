@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
-import heroBg from "@/assets/fursa-hero-background.webp.asset.json";
 import closingBg from "@/assets/fursa-closing-background.webp.asset.json";
 import { pageHead } from "@/lib/metadata";
 import { JourneyShowcase } from "@/components/journey-showcase";
@@ -34,24 +33,24 @@ function HomeNav() {
     ["#about", "About Fursa"],
   ] as const;
   return (
-    <nav aria-label="Main" className="fz-x fz-nav" style={{ position: "relative", zIndex: 3, maxWidth: "1280px", margin: "0 auto", padding: "26px 48px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "20px", color: "#FFFFFF" }}>
+    <nav aria-label="Main" className="fz-x fz-nav" style={{ position: "relative", zIndex: 3, maxWidth: "1280px", margin: "0 auto", padding: "26px 48px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "20px", color: "#FFFFFF", textShadow: "0 1px 10px rgba(4,18,22,0.55)" }}>
       <div className="fz-desktop" style={{ display: "flex", flexWrap: "wrap", gap: "28px", fontSize: "15px", flex: "1 1 340px" }}>
         {anchors.map(([href, label]) => (
           <a key={href} href={href} style={{ textDecoration: "none" }}>{label}</a>
         ))}
       </div>
       <Link to="/" aria-label="Fursa home" style={{ display: "flex", alignItems: "center", gap: "10px", textDecoration: "none", flex: "0 0 auto" }}>
-        <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><rect width="11" height="11" rx="3" fill="#FFFFFF" /><rect x="14" width="11" height="11" rx="3" fill="#B9DCC4" /><rect y="14" width="11" height="11" rx="3" fill="#FFFFFF" /><rect x="14" y="14" width="11" height="11" rx="3" fill="#FFFFFF" /></svg>
+        <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true" style={{ filter: "drop-shadow(0 1px 6px rgba(4,18,22,0.45))" }}><rect width="11" height="11" rx="3" fill="#FFFFFF" /><rect x="14" width="11" height="11" rx="3" fill="#B9DCC4" /><rect y="14" width="11" height="11" rx="3" fill="#FFFFFF" /><rect x="14" y="14" width="11" height="11" rx="3" fill="#FFFFFF" /></svg>
         <span style={{ fontSize: "28px", fontWeight: 600, letterSpacing: "-0.8px" }}>fursa.</span>
       </Link>
       <div className="fz-desktop" style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: "20px", flex: "1 1 340px", fontSize: "15px" }}>
         <Link to="/auth" style={{ textDecoration: "none" }}>Sign in</Link>
-        <Link to="/auth" search={{ mode: "signup", role: "worker" }} style={{ display: "inline-flex", alignItems: "center", gap: "12px", padding: "5px 5px 5px 16px", borderRadius: "12px", background: "#FFFFFF", color: "#101A15", textDecoration: "none", fontWeight: 500 }}>
+        <Link to="/auth" search={{ mode: "signup", role: "worker" }} style={{ display: "inline-flex", alignItems: "center", gap: "12px", padding: "5px 5px 5px 16px", borderRadius: "12px", background: "#FFFFFF", color: "#101A15", textDecoration: "none", fontWeight: 500, textShadow: "none", boxShadow: "0 8px 22px rgba(4,18,22,0.22)" }}>
           Join Fursa
           <span style={{ width: "34px", height: "34px", borderRadius: "9px", background: "#1D5C44", display: "flex", alignItems: "center", justifyContent: "center" }}><Chevron color="#FFFFFF" /></span>
         </Link>
       </div>
-      <button type="button" className="fz-mobile" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)} style={{ background: "rgba(255,255,255,0.14)", border: "1px solid rgba(255,255,255,0.45)", color: "#FFFFFF", borderRadius: "12px", width: "44px", height: "44px", alignItems: "center", justifyContent: "center" }}>
+      <button type="button" className="fz-mobile" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)} style={{ background: "rgba(6,26,30,0.42)", backdropFilter: "blur(6px)", border: "1px solid rgba(255,255,255,0.45)", color: "#FFFFFF", borderRadius: "12px", width: "44px", height: "44px", alignItems: "center", justifyContent: "center", boxShadow: "0 6px 18px rgba(4,18,22,0.28)" }}>
         {open ? <X size={20} /> : <Menu size={20} />}
       </button>
       {open && (
@@ -96,21 +95,20 @@ function Index() {
   return (
     <div ref={root} className="fz-motion fz-home" style={{ fontFamily: "var(--font-home)", color: "#101A15", background: "#F6F5F1", overflow: "hidden" }}>
       {/* HERO */}
-      <header className="fz-hero" style={{ position: "relative", height: "max(720px, min(900px, 100svh))", overflow: "hidden", background: "#24527C" }}>
-        <img className="fz-zoom" src={heroBg.url} alt="" aria-hidden="true" fetchPriority="high" decoding="async" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "right center" }} />
-        <div aria-hidden="true" className="fz-shade" style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(8,25,42,0.6) 0%, rgba(8,25,42,0) 55%)" }} />
-        <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: "180px", background: "linear-gradient(180deg, rgba(11,34,54,0.35), rgba(11,34,54,0))" }} />
-        <div aria-hidden="true" className="fz-fade" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "200px", background: "linear-gradient(180deg, rgba(246,245,241,0), #F6F5F1)" }} />
+      <header className="fz-hero" style={{ position: "relative", height: "max(720px, min(900px, 100svh))", overflow: "hidden", background: "#0F3A3E" }}>
+        <img className="fz-zoom" src="/images/fursa-hero-background.png" alt="" aria-hidden="true" fetchPriority="high" decoding="async" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "center center" }} />
+        <div aria-hidden="true" className="fz-shade" style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(6,24,28,0.72) 0%, rgba(6,24,28,0.44) 44%, rgba(6,24,28,0) 74%)" }} />
+        <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, top: 0, height: "180px", background: "linear-gradient(180deg, rgba(6,24,28,0.42), rgba(6,24,28,0))" }} />
         <HomeNav />
-        <div className="fz-hero-copy" style={{ position: "absolute", zIndex: "2", left: 0, right: 0, bottom: "170px" }}>
+        <div className="fz-hero-copy" style={{ position: "absolute", zIndex: "2", left: 0, right: 0, bottom: "110px" }}>
         <div className="fz-x" style={{ maxWidth: "1280px", margin: "0 auto", padding: "0 48px", color: "#FFFFFF" }}>
-        <h1 className="fz-r1" style={{ margin: 0, fontWeight: "400", fontSize: "clamp(52px, 6.2vw, 88px)", lineHeight: "1.04", letterSpacing: "-0.035em", maxWidth: "820px" }}>From learning<br /><span style={{ color: "#F4DBA2" }}>to earning.</span></h1>
-        <p className="fz-r2" style={{ margin: "26px 0 0", maxWidth: "540px", fontSize: "19px", lineHeight: "1.55", fontWeight: "300", color: "#F1F4F2" }}>Fursa helps women develop essential AI skills, build job-ready expertise, and access meaningful work and financial independence.</p>
+        <h1 className="fz-r1" style={{ margin: 0, fontWeight: "400", fontSize: "clamp(52px, 6.2vw, 88px)", lineHeight: "1.04", letterSpacing: "-0.035em", maxWidth: "820px", textShadow: "0 2px 24px rgba(4,18,22,0.58), 0 1px 4px rgba(4,18,22,0.42)" }}>From learning<br /><span style={{ color: "#F4DBA2" }}>to earning.</span></h1>
+        <p className="fz-r2" style={{ margin: "26px 0 0", maxWidth: "540px", fontSize: "19px", lineHeight: "1.55", fontWeight: "400", color: "#F4F7F5", textShadow: "0 2px 16px rgba(4,18,22,0.82), 0 1px 3px rgba(4,18,22,0.72)" }}>Fursa helps women develop essential AI skills, build job-ready expertise, and access meaningful work and financial independence.</p>
         <div className="fz-r3" style={{ marginTop: "34px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "14px" }}>
-        <Link to="/auth" search={{ mode: "signup", role: "worker" }} style={{ display: "inline-flex", alignItems: "center", gap: "18px", padding: "6px 6px 6px 24px", borderRadius: "14px", background: "#FFFFFF", color: "#101A15", textDecoration: "none", fontSize: "17px", fontWeight: "500", boxShadow: "0 12px 34px rgba(0,0,0,0.2)" }}>Join Fursa<span style={{ width: "48px", height: "48px", borderRadius: "10px", background: "#1D5C44", display: "flex", alignItems: "center", justifyContent: "center" }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></span></Link>
-        <a href="#organizations" style={{ display: "inline-flex", alignItems: "center", minHeight: "60px", padding: "0 24px", borderRadius: "14px", background: "rgba(255,255,255,0.14)", border: "1px solid rgba(255,255,255,0.45)", color: "#FFFFFF", textDecoration: "none", fontSize: "17px", fontWeight: "500" }}>Partner / Hire Talent</a>
+        <Link to="/auth" search={{ mode: "signup", role: "worker" }} style={{ display: "inline-flex", alignItems: "center", gap: "18px", padding: "6px 6px 6px 24px", borderRadius: "14px", background: "#FFFFFF", color: "#101A15", textDecoration: "none", fontSize: "17px", fontWeight: "500", boxShadow: "0 12px 34px rgba(4,18,22,0.28)" }}>Join Fursa<span style={{ width: "48px", height: "48px", borderRadius: "10px", background: "#1D5C44", display: "flex", alignItems: "center", justifyContent: "center" }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></span></Link>
+        <a href="#organizations" style={{ display: "inline-flex", alignItems: "center", minHeight: "60px", padding: "0 24px", borderRadius: "14px", background: "rgba(6,26,30,0.48)", backdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,0.48)", color: "#FFFFFF", textDecoration: "none", fontSize: "17px", fontWeight: "500", boxShadow: "0 10px 28px rgba(4,18,22,0.28)", textShadow: "0 1px 6px rgba(4,18,22,0.55)" }}>Partner / Hire Talent</a>
         </div>
-        <p className="fz-r3" style={{ margin: "22px 0 0", display: "flex", alignItems: "center", gap: "10px", fontSize: "14px", color: "#E5ECE8" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E5ECE8" strokeWidth="1.8" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>Private identity. Verified ability.</p>
+        <p className="fz-r3" style={{ margin: "22px 0 0", display: "flex", alignItems: "center", gap: "10px", fontSize: "14px", color: "#EEF3F0", textShadow: "0 1px 12px rgba(4,18,22,0.75)" }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EEF3F0" strokeWidth="1.8" aria-hidden="true" style={{ filter: "drop-shadow(0 1px 6px rgba(4,18,22,0.65))" }}><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>Private identity. Verified ability.</p>
         </div>
         </div>
 

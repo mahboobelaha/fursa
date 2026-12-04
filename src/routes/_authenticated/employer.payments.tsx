@@ -241,8 +241,7 @@ function Payments() {
   return (
     <div className="py-9 max-w-3xl space-y-8">
       <header>
-        <p className="eyebrow">Bitcoin Lightning · BOLT 12</p>
-        <h1 className="section-title mt-2">Payments</h1>
+        <h1 className="section-title">Payments</h1>
       </header>
 
       <div className="grid grid-cols-2 gap-3">

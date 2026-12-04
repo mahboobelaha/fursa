@@ -626,7 +626,7 @@
   --secondary: var(--fz-sage); --secondary-foreground: var(--fz-forest); --muted: #F0F2EF;
   --muted-foreground: var(--fz-muted); --accent: var(--fz-sage); --accent-foreground: var(--fz-forest);
   --border: var(--ds-card-line); --input: var(--ds-card-line); --ring: var(--fz-forest);
-  min-height: 100dvh; background: var(--background); color: var(--foreground); font-family: var(--font-home); letter-spacing: 0;
+  min-height: 100dvh; display: flex; flex-direction: column; background: var(--background); color: var(--foreground); font-family: var(--font-home); letter-spacing: 0;
 }
 .ds-shell *, .ds-help * { letter-spacing: 0 !important; }
 .ds-shell svg { stroke-width: 1.8; flex-shrink: 0; }
@@ -682,7 +682,7 @@
 .ds-popover { position: absolute; inset-inline-end: 0; top: calc(100% + 14px); width: min(290px,calc(100vw - 32px)); z-index: 60; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: grid; gap: 12px; }
 .ds-account-menu [data-slot='button'] { width: 100%; justify-content: flex-start; }
 .ds-account-menu > div { align-items: stretch; }
-.ds-body { display: grid; grid-template-columns: 240px minmax(0,1fr); }
+.ds-body { flex: 1; display: grid; grid-template-columns: 240px minmax(0,1fr); }
 .ds-sidebar { padding: 36px 20px; border-inline-end: 1px solid var(--fz-line); }
 .ds-workspace-label { font-size: 12px; text-transform: uppercase; font-weight: 500; color: var(--muted-foreground); margin: 0 12px 20px; }
 .ds-sidebar nav, .ds-sidebar-footer { display: grid; gap: 8px; }
@@ -690,7 +690,18 @@
 .ds-sidebar-footer { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--fz-line); }
 .ds-sidebar-footer > div { align-items: stretch; }
 .ds-shell .ds-nav-active { background: var(--secondary); color: var(--primary); font-weight: 500; }
-.ds-main { padding: 34px 40px 60px; min-width: 0; max-width: 1600px; width: 100%; margin-inline: auto; }
+.ds-main { display: flex; flex-direction: column; padding: 34px 40px 32px; min-width: 0; max-width: 1600px; width: 100%; margin-inline: auto; }
+.ds-footer-wrap { margin-top: auto; padding-top: 56px; }
+.ds-main:has(.ts-page) .ds-footer-wrap { display: none; }
+.ds-footer { border-top: 1px solid var(--fz-line); padding-top: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; font-size: 13px; color: var(--muted-foreground); }
+.ds-footer-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ds-footer-logo { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--foreground); direction: ltr; }
+.ds-footer-dcf { text-decoration: underline; text-underline-offset: 2px; }
+.ds-footer-dcf:hover { color: var(--primary); }
+.ds-footer-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; color: var(--ds-secondary-text); }
+.ds-footer-nav :is(a, button) { background: transparent; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.ds-footer-nav :is(a, button):hover { color: var(--primary); }
+.ds-shell .ds-footer :is(a, button) { min-height: auto; }
 .ds-main > .page-width { width: 100%; }
 .ds-main .section-title { font-size: 36px; font-weight: 400; line-height: 1.1; }
 .ds-main .section-copy { font-size: 15px; line-height: 1.65; }
@@ -756,8 +767,8 @@
   .ds-logo { font-size: 28px; } .ds-top-actions { gap: 10px; flex-wrap: wrap; }
   .ds-account-copy,.ds-account > .lucide-chevron-down { display: none; }
   .ds-languages { order: 3; } .ds-languages [data-slot='button'] { padding-inline: 8px; }
-  .ds-body { display: block; } .ds-sidebar { display: none; }
-  .ds-main { padding: 24px 18px 112px; } .ds-main .section-title { font-size: 30px; }
+  .ds-body { display: flex; flex-direction: column; } .ds-sidebar { display: none; }
+  .ds-main { flex: 1; padding: 24px 18px 112px; } .ds-main .section-title { font-size: 30px; }
   .ds-main .py-10 { padding-top: 24px; padding-bottom: 24px; }
   .ds-hero { padding: 28px 24px; gap: 28px; } .ds-hero h1 { font-size: 36px; }
   .ds-hero-copy { font-size: 16px; } .ds-hero-stats { padding: 20px; gap: 18px; } .ds-hero-stats dl { display: grid; gap: 14px; }

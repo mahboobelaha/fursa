@@ -56,6 +56,34 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         {group === 'Skill Passport' && <nav className="ds-subtabs" aria-label="Skill Passport sections"><Button variant="ghost" asChild><Link to="/worker/credentials" activeProps={{className:'ds-nav-active'}}>Skill Passport</Link></Button><Button variant="ghost" asChild><Link to="/worker/verification" activeProps={{className:'ds-nav-active'}}>Verification</Link></Button></nav>}
         {group === 'Opportunities' && <nav className="ds-subtabs" aria-label="Opportunity sections"><Button variant="ghost" asChild><Link to="/worker/opportunities" activeProps={{className:'ds-nav-active'}}>Opportunities</Link></Button><Button variant="ghost" asChild><Link to="/worker/work" activeProps={{className:'ds-nav-active'}}>My Work</Link></Button></nav>}
         {children}
+        <div className="ds-footer-wrap">
+          <footer className="ds-footer" aria-label="Workspace footer">
+            <div className="ds-footer-brand">
+              <Link to={account.role === 'worker' ? '/worker' : account.role === 'employer' ? '/employer' : '/dashboard'} className="ds-footer-logo" aria-label="Fursa home">
+                <svg width="14" height="14" viewBox="0 0 26 26" aria-hidden="true">
+                  <rect width="11" height="11" rx="3" fill="var(--fz-forest)" />
+                  <rect x="14" width="11" height="11" rx="3" fill="var(--ds-logo-light)" />
+                  <rect y="14" width="11" height="11" rx="3" fill="var(--fz-forest)" />
+                  <rect x="14" y="14" width="11" height="11" rx="3" fill="var(--fz-forest)" />
+                </svg>
+                <span>fursa.</span>
+              </Link>
+              <span aria-hidden="true">·</span>
+              <span>
+                An initiative by{' '}
+                <a href="https://digitalcitizenfund.org/" target="_blank" rel="noopener noreferrer" className="ds-footer-dcf">
+                  Digital Citizen Fund
+                </a>{' '}
+                · © 2026
+              </span>
+            </div>
+            <nav className="ds-footer-nav" aria-label="Footer links">
+              <Link to="/about">About</Link>
+              <Link to={profileTo}>Privacy</Link>
+              <button type="button" onClick={() => setHelp(true)}>Help</button>
+            </nav>
+          </footer>
+        </div>
       </main>
     </div>
     <nav className="ds-bottom-nav" aria-label="Mobile workspace navigation">{menu.map(item => <Button variant="ghost" asChild key={item.to}><Link to={item.to} className={menuIsActive(path, item.matches) ? 'ds-nav-active' : ''} aria-current={menuIsActive(path, item.matches) ? 'page' : undefined}><item.icon/><span>{item.label}</span></Link></Button>)}</nav>

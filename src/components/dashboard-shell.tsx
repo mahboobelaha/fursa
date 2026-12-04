@@ -62,7 +62,6 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               <Link to={account.role === 'worker' ? '/worker' : account.role === 'employer' ? '/employer' : '/dashboard'} className="ds-footer-logo" aria-label="Fursa home">
                 fursa.
               </Link>
-              <span aria-hidden="true">·</span>
               <span>
                 An initiative by{' '}
                 <a href="https://digitalcitizenfund.org/" target="_blank" rel="noopener noreferrer" className="ds-footer-dcf">

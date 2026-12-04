@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Bolt12Qr } from "@/components/bolt12-qr";
+import { Bolt12MiniCheck, Bolt12SuccessCheck } from "@/components/bolt12-check";
 
 type Bolt12Payout = {
   id: string;
@@ -153,42 +154,6 @@ const INITIAL_COMPLETED_PAYOUTS: Bolt12Payout[] = [
       "c8e1a4d7b0f32659c8e1a4d7b0f32659c8e1a4d7b0f32659c8e1a4d7b0f32659a4d7b0f32659c8e1",
   },
 ];
-
-function AnimatedSuccessCheck() {
-  return (
-    <div className="bolt12-success-badge" aria-hidden="true">
-      <span className="bolt12-success-ring" />
-      <span
-        className="bolt12-sparkle"
-        style={{ background: "#F4DBA2", ["--sx" as string]: "-24px", ["--sy" as string]: "-22px" }}
-      />
-      <span
-        className="bolt12-sparkle"
-        style={{ background: "#8DC09D", ["--sx" as string]: "26px", ["--sy" as string]: "-20px" }}
-      />
-      <span
-        className="bolt12-sparkle"
-        style={{ background: "#8DC09D", ["--sx" as string]: "-26px", ["--sy" as string]: "20px" }}
-      />
-      <span
-        className="bolt12-sparkle"
-        style={{ background: "#F4DBA2", ["--sx" as string]: "24px", ["--sy" as string]: "22px" }}
-      />
-      <div className="bolt12-success-circle">
-        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-          <path
-            d="M7 14.5L11.8 19.3L21 9.5"
-            stroke="currentColor"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="bolt12-success-check"
-          />
-        </svg>
-      </div>
-    </div>
-  );
-}
 
 export const Route = createFileRoute("/_authenticated/employer/payments")({
   head: () =>
@@ -335,7 +300,7 @@ function Payments() {
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-4">
-                      <AnimatedSuccessCheck />
+                      <Bolt12SuccessCheck />
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-lg font-semibold text-primary">Payment succeeded</h3>
@@ -534,13 +499,8 @@ function Payments() {
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="inline-flex items-center gap-2 font-medium text-primary">
-                      <span
-                        aria-hidden="true"
-                        className="inline-flex h-5 w-5 items-center justify-center rounded border border-primary bg-primary text-primary-foreground"
-                      >
-                        <Check size={13} strokeWidth={2.6} />
-                      </span>
+                    <span className="bolt12-paid-pill inline-flex items-center gap-2 font-medium text-primary">
+                      <Bolt12MiniCheck />
                       Paid
                     </span>
                     <button
@@ -619,13 +579,8 @@ function Payments() {
                   </p>
                   <p className="text-xs text-muted-foreground mt-1 tabular-nums">{formatBtc(i.payment)}</p>
                 </div>
-                <span className="inline-flex items-center gap-2 font-medium text-primary">
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex h-5 w-5 items-center justify-center rounded border border-primary bg-primary text-primary-foreground"
-                  >
-                    <Check size={13} strokeWidth={2.6} />
-                  </span>
+                <span className="bolt12-paid-pill inline-flex items-center gap-2 font-medium text-primary">
+                  <Bolt12MiniCheck />
                   Paid
                 </span>
               </article>

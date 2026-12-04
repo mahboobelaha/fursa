@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Bolt12MiniCheck } from "@/components/bolt12-check";
 
 const BOLT12_DEMO_PAYMENT = {
   id: "bolt12-payer-proof-demo",
@@ -205,13 +206,8 @@ function Earnings() {
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center gap-2 font-medium text-primary">
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex h-5 w-5 items-center justify-center rounded border border-primary bg-primary text-primary-foreground"
-                    >
-                      <Check size={13} strokeWidth={2.6} />
-                    </span>
+                  <span className="bolt12-paid-pill inline-flex items-center gap-2 font-medium text-primary">
+                    <Bolt12MiniCheck />
                     Paid
                   </span>
                   <button

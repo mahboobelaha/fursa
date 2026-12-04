@@ -9,6 +9,7 @@ import { PAYMENT_LABEL } from "@/lib/opportunity-requirements";
 import { pageHead } from "@/lib/metadata";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { formatBtc } from "@/lib/bitcoin-format";
 export const Route = createFileRoute("/_authenticated/employer/payments")({
   head: () =>
     pageHead(
@@ -53,11 +54,11 @@ function Payments() {
       <div className="grid grid-cols-2 gap-4 border-y border-border py-5">
         <div>
           <p className="text-sm text-muted-foreground">Awaiting payment</p>
-          <p className="text-2xl font-semibold mt-2">{sum(false).toLocaleString()} sats</p>
+          <p className="text-2xl font-semibold mt-2">{formatBtc(sum(false))}</p>
         </div>
         <div>
           <p className="text-sm text-muted-foreground">Successfully paid</p>
-          <p className="text-2xl font-semibold mt-2">{sum(true).toLocaleString()} sats</p>
+          <p className="text-2xl font-semibold mt-2">{formatBtc(sum(true))}</p>
         </div>
       </div>
       {message && (
@@ -80,7 +81,7 @@ function Payments() {
               <p className="font-semibold">
                 {i.worker} · {i.project}
               </p>
-              <p className="text-lg font-semibold">{i.payment.toLocaleString()} sats</p>
+              <p className="text-lg font-semibold">{formatBtc(i.payment)}</p>
               <Badge variant={i.paymentStatus === "paid" ? "default" : "secondary"}>
                 {i.paymentStatus === "ready"
                   ? "Approved – Awaiting Payment"

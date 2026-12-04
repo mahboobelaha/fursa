@@ -5,6 +5,7 @@ import { submissionsAdminQuery } from "@/lib/work-query";
 import { ASSIGNMENT_LABEL, PAYMENT_LABEL } from "@/lib/opportunity-requirements";
 import { pageHead } from "@/lib/metadata";
 import { Badge } from "@/components/ui/badge";
+import { formatBtc } from "@/lib/bitcoin-format";
 
 export const Route = createFileRoute("/_authenticated/admin/work")({
   head: () => pageHead("Project submissions", "Admin view of worker project submissions."),
@@ -30,7 +31,7 @@ function AdminWork() {
             <Badge variant="secondary">{ASSIGNMENT_LABEL[a.status]}</Badge>
             {a.paymentStatus && <Badge variant="outline">Payment: {PAYMENT_LABEL[a.paymentStatus]}</Badge>}
             {a.rating && <span className="text-sm">Employer rating: {a.rating.replace("_", " ")}</span>}
-            <span className="text-sm text-muted-foreground">{a.responses.length} responses · {a.payment.toLocaleString()} sats</span>
+            <span className="text-sm text-muted-foreground">{a.responses.length} responses · {formatBtc(a.payment)}</span>
           </summary>
           {a.note && <p className="mt-3 text-sm">Employer note: {a.note}</p>}
           <ol className="mt-4 space-y-3 text-sm">

@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+import { formatBtc } from "@/lib/bitcoin-format";
   ASSIGNMENT_LABEL,
   PAYMENT_LABEL,
   type AssignmentStatus,
@@ -27,7 +28,7 @@ export function SubmissionList({ items }: { items: SubmissionItem[] }) {
           <div className="space-y-2 min-w-0">
             <p className="font-semibold break-words">{i.project}</p>
             <p className="text-sm text-muted-foreground">
-              {i.worker} · {i.done}/{i.total} tasks · {i.payment.toLocaleString()} sats
+              {i.worker} · {i.done}/{i.total} tasks · {formatBtc(i.payment)}
             </p>
             <div className="flex flex-wrap gap-2">
               <Badge variant="secondary">

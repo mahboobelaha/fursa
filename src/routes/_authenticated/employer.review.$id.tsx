@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
+import { formatBtc } from "@/lib/bitcoin-format";
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -254,7 +255,7 @@ function ReviewBody() {
                 <AlertDialogTitle>Approve {w.name}'s submission?</AlertDialogTitle>
                 <AlertDialogDescription>
                   This will mark the work as complete and make the agreed payment of{" "}
-                  {s.payment.toLocaleString()} sats ready for payment.
+                  {formatBtc(s.payment)} ready for payment.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -297,7 +298,7 @@ function ReviewBody() {
             <dt className="text-muted-foreground">Project</dt>
             <dd>{s.project}</dd>
             <dt className="text-muted-foreground">Amount</dt>
-            <dd className="font-semibold">{s.payment_record.amount.toLocaleString()} sats</dd>
+            <dd className="font-semibold">{formatBtc(s.payment_record.amount)}</dd>
             <dt className="text-muted-foreground">Destination</dt>
             <dd>
               {s.hasPayoutAddress
@@ -321,7 +322,7 @@ function ReviewBody() {
               }}
             >
               <Zap />
-              Pay {s.payment_record.amount.toLocaleString()} sats
+              Pay {formatBtc(s.payment_record.amount)}
             </Button>
           )}
         </section>

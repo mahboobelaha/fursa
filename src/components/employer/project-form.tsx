@@ -199,7 +199,7 @@ export function ProjectForm({ project }: { project?: ProjectInput }) {
             </div>
             <div>
               <label htmlFor="compensation" className="text-sm font-medium">
-                Compensation per completed assignment (sats)
+                Compensation per completed assignment (₿, whole units)
               </label>
               <Input
                 type="number"

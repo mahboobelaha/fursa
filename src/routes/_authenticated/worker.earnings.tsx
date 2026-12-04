@@ -11,6 +11,7 @@ import { PAYMENT_LABEL, type PaymentStatus } from "@/lib/opportunity-requirement
 import { pageHead } from "@/lib/metadata";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { formatBtc } from "@/lib/bitcoin-format";
 
 export const Route = createFileRoute("/_authenticated/worker/earnings")({
   head: () => pageHead("Earnings", "Your approved earnings and Lightning payout settings."),
@@ -44,8 +45,8 @@ function Earnings() {
     <div className="py-10 max-w-2xl space-y-10">
       <header><p className="eyebrow">Earnings</p><h1 className="section-title mt-3">Your earnings</h1></header>
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-lg border border-border bg-card p-5"><p className="text-sm text-muted-foreground">Ready for payment</p><p className="text-3xl font-semibold mt-2">{data.ready.toLocaleString()} <span className="text-base font-normal">sats</span></p></div>
-        <div className="rounded-lg border border-border bg-card p-5"><p className="text-sm text-muted-foreground">Paid</p><p className="text-3xl font-semibold mt-2">{data.paid.toLocaleString()} <span className="text-base font-normal">sats</span></p></div>
+        <div className="rounded-lg border border-border bg-card p-5"><p className="text-sm text-muted-foreground">Ready for payment</p><p className="text-3xl font-semibold mt-2">{formatBtc(data.ready)}</p></div>
+        <div className="rounded-lg border border-border bg-card p-5"><p className="text-sm text-muted-foreground">Paid</p><p className="text-3xl font-semibold mt-2">{formatBtc(data.paid)}</p></div>
       </div>
       <section className="rounded-lg border border-border bg-card p-6 space-y-4">
         <h2 className="font-semibold text-lg flex items-center gap-2"><Zap size={18} className="text-primary" />Payment Settings</h2>
@@ -74,7 +75,7 @@ function Earnings() {
       <section className="space-y-4">
         <h2 className="font-semibold text-lg">Payment history</h2>
         {!data.payments.length && <p className="text-sm text-muted-foreground">No approved payments yet.</p>}
-        <div className="divide-y divide-border">{data.payments.map(p => <div key={p.id} className="py-4 flex flex-wrap justify-between gap-3 text-sm"><div><p className="font-semibold">{p.amount_sats.toLocaleString()} sats</p><p className="text-muted-foreground mt-1">{p.paid_at ? new Date(p.paid_at).toLocaleDateString() : p.approved_at ? new Date(p.approved_at).toLocaleDateString() : "Awaiting approval"}</p></div><p>{PAYMENT_LABEL[p.payment_status as PaymentStatus]}</p></div>)}</div>
+        <div className="divide-y divide-border">{data.payments.map(p => <div key={p.id} className="py-4 flex flex-wrap justify-between gap-3 text-sm"><div><p className="font-semibold">{formatBtc(p.amount_sats)}</p><p className="text-muted-foreground mt-1">{p.paid_at ? new Date(p.paid_at).toLocaleDateString() : p.approved_at ? new Date(p.approved_at).toLocaleDateString() : "Awaiting approval"}</p></div><p>{PAYMENT_LABEL[p.payment_status as PaymentStatus]}</p></div>)}</div>
       </section>
     </div>
   );

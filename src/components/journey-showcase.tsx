@@ -93,7 +93,7 @@ function WorkMock() {
     <div style={card}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
         <span style={label}>Active project</span>
-        <Pill tone="gold">50,000 sats</Pill>
+        <Pill tone="gold">₿50,000</Pill>
       </div>
       <p style={{ margin: "10px 0 0", fontSize: "19px", fontWeight: 500, letterSpacing: "-0.01em" }}>AI Model Evaluation Project</p>
       <div style={{ display: "flex", gap: "6px", marginTop: "14px" }} aria-hidden="true">
@@ -119,7 +119,7 @@ function EarnMock() {
     <div style={card}>
       <span style={label}>Earnings</span>
       <p style={{ margin: "10px 0 0", ...muted }}>Total earned</p>
-      <p style={{ margin: "2px 0 0", fontSize: "34px", fontWeight: 500, letterSpacing: "-0.02em" }}>50,000 <span style={{ fontSize: "16px", color: "#5A665F" }}>sats</span></p>
+      <p style={{ margin: "2px 0 0", fontSize: "34px", fontWeight: 500, letterSpacing: "-0.02em" }}>₿50,000</p>
       <div style={{ marginTop: "14px", padding: "14px", borderRadius: "14px", border: "1px solid #ECEFEA", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
         <div style={{ minWidth: 0 }}>
           <p style={{ margin: 0, fontSize: "14px", fontWeight: 500 }}>AI Model Evaluation Project</p>

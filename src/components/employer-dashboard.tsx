@@ -5,6 +5,7 @@ import { employerDashboardQuery } from "@/lib/review-query";
 import { ASSIGNMENT_LABEL, PAYMENT_LABEL } from "@/lib/opportunity-requirements";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { formatBtc } from "@/lib/bitcoin-format";
 
 export function EmployerDashboard() {
   const { data } = useSuspenseQuery(employerDashboardQuery);
@@ -30,7 +31,7 @@ export function EmployerDashboard() {
                   {i.verified && <p className="flex items-center gap-1.5 text-primary"><ShieldCheck size={15} />Verified by {i.organization}</p>}
                   {i.credentials.map((c: string) => <p key={c} className="flex items-center gap-1.5"><Award size={15} className="text-primary" />{c}</p>)}
                   <p className="text-muted-foreground">Tasks completed: {i.done} / {i.total}{i.submittedAt && ` · Submitted ${new Date(i.submittedAt).toLocaleDateString()}`}</p>
-                  <p>Payment upon approval: <span className="font-semibold">{i.payment.toLocaleString()} sats</span></p>
+                  <p>Payment upon approval: <span className="font-semibold">{formatBtc(i.payment)}</span></p>
                 </div>
                 <Button asChild><Link to="/employer/review/$id" params={{ id: i.id }}>Review Submission</Link></Button>
               </article>

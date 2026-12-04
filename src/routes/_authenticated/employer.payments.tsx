@@ -419,7 +419,7 @@ function Payments() {
                       onClick={() => setActivePayId(isOpen ? null : payout.id)}
                     >
                       <QrCode size={16} />
-                      {isOpen ? "Hide QR" : "Pay with BOLT 12"}
+                      {isOpen ? "Hide QR" : "Pay Now"}
                     </Button>
                   </div>
                 </div>

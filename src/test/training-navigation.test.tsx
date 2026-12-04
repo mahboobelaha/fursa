@@ -69,13 +69,14 @@ describe("training answer isolation", () => {
     }
     expect(state.submit.mock.calls.map(call => call[0].data.taskId)).toEqual(["first", "second", "third"]);
   });
-  it("resets lesson steps and completion gates on navigation and Back", () => {
+  it("keeps a finished step unlocked on Back and starts each lesson fresh", () => {
     const view = render(<LessonPage />);
     fireEvent.click(screen.getByRole("button", { name: "A" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.getByRole("button", { name: "Complete lesson" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
-    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+    // A step already passed stays unlocked when revisited; a new lesson starts locked again.
+    expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
     state.params.lesson = "second";
     view.rerender(<LessonPage />);
     expect(screen.getByRole("button", { name: "Back" })).toBeDisabled();

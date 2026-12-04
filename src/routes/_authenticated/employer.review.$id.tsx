@@ -1,3 +1,4 @@
+import { formatBtc } from "@/lib/bitcoin-format";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -19,7 +20,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
-import { formatBtc } from "@/lib/bitcoin-format";
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,

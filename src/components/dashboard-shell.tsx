@@ -60,6 +60,6 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       </main>
     </div>
     <nav className="ds-bottom-nav" aria-label="Mobile workspace navigation">{menu.map(item => <Button variant="ghost" asChild key={item.to}><Link to={item.to} className={menuIsActive(path, item.matches) ? 'ds-nav-active' : ''} aria-current={menuIsActive(path, item.matches) ? 'page' : undefined}><item.icon/><span>{item.label}</span></Link></Button>)}</nav>
-    <Dialog open={help} onOpenChange={setHelp}><DialogContent className="ds-help"><DialogTitle>Fursa help</DialogTitle><DialogDescription>Contact your Digital Citizen Fund partner for account, verification or project support.</DialogDescription><p>Your personal details stay private. Never share your password or wallet recovery phrase.</p><Button asChild variant="outline"><Link to="/about">About Fursa</Link></Button></DialogContent></Dialog>
+    <Dialog open={help} onOpenChange={setHelp}><DialogContent className="ds-help"><DialogTitle>Fursa help</DialogTitle><DialogDescription>Contact your <a href="https://digitalcitizenfund.org/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 text-primary">Digital Citizen Fund</a> partner for account, verification or project support.</DialogDescription><p>Your personal details stay private. Never share your password or wallet recovery phrase.</p><Button asChild variant="outline"><Link to="/about">About Fursa</Link></Button></DialogContent></Dialog>
   </div>;
 }

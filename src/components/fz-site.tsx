@@ -120,7 +120,7 @@ export function FzFooter() {
           <Link to="/pathways" style={{ textDecoration: "none" }}>Pathways</Link>
           <Link to="/about" style={{ textDecoration: "none" }}>About Fursa</Link>
           <Link to="/partners" style={{ textDecoration: "none" }}>Partner with us</Link>
-          <span style={{ color: "#6E7A73" }}>An initiative by Digital Citizen Fund · © 2026 Fursa</span>
+          <span style={{ color: "#6E7A73" }}>An initiative by <a href="https://digitalcitizenfund.org/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline", textUnderlineOffset: "3px" }}>Digital Citizen Fund</a> · © 2026 Fursa</span>
         </div>
       </div>
     </footer>

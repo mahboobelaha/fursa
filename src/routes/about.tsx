@@ -55,7 +55,7 @@ function About() {
             </blockquote>
             <div style={{ flex: "1 1 min(300px, 100%)", maxWidth: "380px" }}>
               <p className="fz-eyebrow" style={{ marginBottom: "10px" }}>An initiative by</p>
-              <p style={{ margin: 0, fontSize: "22px", fontWeight: 500 }}>Digital Citizen Fund</p>
+              <p style={{ margin: 0, fontSize: "22px", fontWeight: 500 }}><a href="https://digitalcitizenfund.org/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline", textUnderlineOffset: "4px" }}>Digital Citizen Fund</a></p>
               <p className="fz-body">Years of work helping women in Afghanistan access digital skills, now extended into verified, paid opportunity.</p>
             </div>
           </div>

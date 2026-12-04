@@ -118,7 +118,7 @@ function Index() {
       <div style={{ borderBottom: "1px solid #E2E3DD", background: "#F6F5F1" }}>
       <div className="fz-x" style={{ maxWidth: "1280px", margin: "0 auto", padding: "26px 48px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "16px 40px", fontSize: "15px", color: "#45524B" }}>
       <span style={{ display: "flex", alignItems: "center", gap: "10px" }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D5C44" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg>Starting in Afghanistan. Built for a global future.</span>
-      <span>An initiative by Digital Citizen Fund</span>
+      <span>An initiative by <a href="https://digitalcitizenfund.org/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline", textUnderlineOffset: "3px" }}>Digital Citizen Fund</a></span>
       <span style={{ display: "flex", alignItems: "center", gap: "10px" }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D5C44" strokeWidth="1.8" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /></svg>AI skills. Verified talent. Economic freedom.</span>
       </div>
       </div>
@@ -352,7 +352,7 @@ function Index() {
       <a href="#about" style={{ textDecoration: "none" }}>About Fursa</a>
       <a href="#organizations" style={{ textDecoration: "none" }}>Partner with us</a>
       <Link to="/about" style={{ textDecoration: "none" }}>Privacy</Link>
-      <span style={{ color: "#6E7A73" }}>An initiative by Digital Citizen Fund · © 2026 Fursa</span>
+      <span style={{ color: "#6E7A73" }}>An initiative by <a href="https://digitalcitizenfund.org/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline", textUnderlineOffset: "3px" }}>Digital Citizen Fund</a> · © 2026 Fursa</span>
       </div>
       </div>
       </footer>

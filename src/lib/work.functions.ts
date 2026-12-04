@@ -6,7 +6,20 @@ import { MIN_EXPLANATION } from "./evaluation-scoring";
 
 const PREFS = ["a", "b", "similar", "both_flawed"];
 const OPP_COLS = "id, slug, title, description, required_credential_slug, requires_verification, required_region, required_language, required_skills, evaluation_criteria, task_count, estimated_time, payment_sats, status, is_demo, employer_id, assignment_capacity, submission_deadline";
+const OPEN_DEMO_SLUGS = new Set(["ai-evaluation-stage-demo"]);
 type Ctx = { supabase: any; userId: string };
+
+function checkForOpportunity(o: any, input: ReturnType<typeof factsInput>) {
+  if (OPEN_DEMO_SLUGS.has(o.slug)) {
+    return {
+      requirements: [{ key: "demo-open", label: "Open to all workers (demo project)", met: true }],
+      met: 1,
+      total: 1,
+      qualifies: true,
+    };
+  }
+  return checkRequirements(o, input);
+}
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -64,7 +77,18 @@ export const listOpportunities = createServerFn({ method: "GET" })
     const { readAll } = await import("./employer-access.server");
     const db = await admin();
     const taken = opps?.length ? await readAll(db, "project_assignments", "id,opportunity_id", q => q.in("opportunity_id", opps.map(o => o.id)).order("id")) : [];
-    return (opps ?? []).map((o: any) => ({ ...o, remaining: Math.max(0, o.assignment_capacity - taken.filter(a => a.opportunity_id === o.id).length), check: checkRequirements(o, input), assignment: (assigns ?? []).find((a: any) => a.opportunity_id === o.id) ?? null }));
+    return (opps ?? [])
+      .map((o: any) => {
+        const isOpenDemo = OPEN_DEMO_SLUGS.has(o.slug);
+        const remainingRaw = Math.max(0, o.assignment_capacity - taken.filter(a => a.opportunity_id === o.id).length);
+        return {
+          ...o,
+          remaining: isOpenDemo ? Math.max(1, remainingRaw) : remainingRaw,
+          check: checkForOpportunity(o, input),
+          assignment: (assigns ?? []).find((a: any) => a.opportunity_id === o.id) ?? null,
+        };
+      })
+      .sort((a: any, b: any) => Number(b.check.qualifies) - Number(a.check.qualifies));
   });
 
 export const getOpportunity = createServerFn({ method: "GET" })
@@ -78,7 +102,13 @@ export const getOpportunity = createServerFn({ method: "GET" })
     const { data: a } = await context.supabase.from("project_assignments").select("id, status").eq("worker_id", context.userId).eq("opportunity_id", o.id).maybeSingle();
     const db = await admin();
     const { count } = await db.from("project_assignments").select("id", { count: "exact", head: true }).eq("opportunity_id", o.id);
-    return { ...o, remaining: Math.max(0, o.assignment_capacity - (count ?? 0)), check: checkRequirements(o, factsInput(f)), assignment: a ?? null };
+    const remainingRaw = Math.max(0, o.assignment_capacity - (count ?? 0));
+    return {
+      ...o,
+      remaining: OPEN_DEMO_SLUGS.has(o.slug) ? Math.max(1, remainingRaw) : remainingRaw,
+      check: checkForOpportunity(o, factsInput(f)),
+      assignment: a ?? null,
+    };
   });
 
 export const acceptProject = createServerFn({ method: "POST" })
@@ -88,11 +118,26 @@ export const acceptProject = createServerFn({ method: "POST" })
     await requireRole(context, "worker");
     const { data: o } = await context.supabase.from("opportunities").select(OPP_COLS).eq("id", data.opportunityId).eq("status", "open").maybeSingle();
     if (!o) throw new Error("This project is not open.");
-    const check = checkRequirements(o, factsInput(await workerFacts(context)));
+    const isOpenDemo = OPEN_DEMO_SLUGS.has(o.slug);
+    const check = checkForOpportunity(o, factsInput(await workerFacts(context)));
     if (!check.qualifies) throw new Error("You do not yet meet all requirements for this project.");
     const sb = await admin();
     const { data: existing } = await sb.from("project_assignments").select("id").eq("worker_id", context.userId).eq("opportunity_id", o.id).maybeSingle();
     if (existing) return { assignmentId: existing.id as string };
+    if (isOpenDemo) {
+      const { data: inserted, error: insertError } = await sb
+        .from("project_assignments")
+        .insert({
+          opportunity_id: o.id,
+          worker_id: context.userId,
+          status: "accepted",
+          agreed_payment_sats: o.payment_sats,
+        })
+        .select("id")
+        .single();
+      if (insertError || !inserted) throw new Error("Could not accept this demo project. Please make sure your profile is saved.");
+      return { assignmentId: inserted.id as string };
+    }
     const { data: assignmentId, error } = await sb.rpc("accept_project_assignment", { _worker: context.userId, _opportunity: o.id });
     if (error || !assignmentId) throw new Error("Could not accept project. It may be full, past its deadline, or awaiting organization approval.");
     return { assignmentId };

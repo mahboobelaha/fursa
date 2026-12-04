@@ -1,7 +1,7 @@
 import { formatBtc } from "@/lib/bitcoin-format";
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { Check, Lock, ArrowRight, ChevronRight, ShieldCheck, Zap } from 'lucide-react';
+import { Check, ArrowRight, ChevronRight, ShieldCheck, Zap } from 'lucide-react';
 import { workerProfileQuery } from '@/lib/worker-query';
 import { pageHead } from '@/lib/metadata';
 import { myVerificationQuery, STATUS_TEXT } from '@/lib/verification-query';
@@ -45,7 +45,7 @@ function WorkerHome() {
     <section className="ds-home-grid">
       <article className="ds-card ds-featured"><div className="ds-card-header"><span>Skill Passport</span><span className="ds-pill">{credential ? 'Earned' : 'In progress'}</span></div><h2>{t.pathway.credential_title.replace(/\s*—\s*/g, ': ')}</h2><p className="flex items-start gap-2 text-sm"><ShieldCheck size={20} className="text-primary"/>{verified ? `Identity verified by ${v.organization}` : 'Identity verification pending'}</p><p className="section-copy">{credential ? 'Your credential demonstrates your verified AI evaluation skills.' : 'Finish training and pass the final qualification to earn this credential.'}</p><Link to="/worker/credentials">View my passport <ArrowRight size={16}/></Link></article>
       <article className="ds-card"><div className="ds-card-header"><span>Earnings</span><Zap size={22} className="ds-bitcoin"/></div><h2 className="ds-balance">{formatBtc(earnings.paid)}</h2><p className="text-sm text-muted-foreground">Paid earnings{earnings.ready > 0 && ` · ${formatBtc(earnings.ready)} ready for payment`}</p><p className="section-copy">Paid in Bitcoin to a wallet you control. No bank account needed. Payments start once you are certified and working on projects.</p><Link to="/worker/earnings">View my payments <ArrowRight size={16}/></Link></article>
-      <article className="ds-card"><div className="ds-card-header"><span>Opportunities</span>{!credential && <span className="ds-pill"><Lock size={12}/>After certification</span>}</div><h2>Paid AI evaluation projects</h2><p className="section-copy">Remote projects from employer partners, matched to your verified skills and languages.</p><Link to="/worker/opportunities">{credential ? 'Explore opportunities' : 'See what to expect'} <ArrowRight size={16}/></Link></article>
+      <article className="ds-card"><div className="ds-card-header"><span>Opportunities</span><span className="ds-pill">1 project open</span></div><h2>Paid AI evaluation projects</h2><p className="section-copy">Remote projects from employer partners, matched to your verified skills and languages.</p><Link to="/worker/opportunities">Explore opportunities <ArrowRight size={16}/></Link></article>
     </section>
     <section className="ds-privacy"><span className="ds-privacy-icon"><ShieldCheck/></span><div><strong>Private identity. Verified ability.</strong><p>Employers see your first name or chosen display name and professional skills, not your last name, contact details or exact location.</p></div><Link to="/worker/profile">Privacy settings <ArrowRight size={16}/></Link></section>
   </div>;

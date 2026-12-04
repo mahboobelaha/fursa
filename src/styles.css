@@ -707,7 +707,7 @@
 .ds-main .section-copy { font-size: 15px; line-height: 1.65; }
 .ds-main .eyebrow { font-size: 13px; font-weight: 600; }
 .ds-main :is(h2,h3,.font-semibold) { font-weight: 500; }
-.ds-main :is(.rounded-lg,.rounded-xl,.rounded-md).border:not([data-slot='badge']) { border-radius: 22px; background-color: var(--card); border-color: var(--border); }
+.ds-main :is(.rounded-lg,.rounded-xl,.rounded-md).border:not([data-slot='badge'],[data-slot='button']) { border-radius: 22px; background-color: var(--card); border-color: var(--border); }
 /* Badge celebration: shown once, when a module's last lesson is completed. */
 .bc-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: color-mix(in oklab, var(--fz-ink) 55%, transparent); animation: bc-fade .25s ease-out both; }
 .bc-card { width: min(100%, 440px); border-radius: 28px; background: var(--card); padding: 28px 32px; text-align: center; overflow: hidden; animation: bc-card .35s cubic-bezier(.2,.8,.2,1) both; }
@@ -748,9 +748,10 @@
 .ds-hero h1 span { display: block; color: var(--fz-gold); margin-top: 6px; }
 .ds-hero-copy { font-size: 18px; font-weight: 300; line-height: 1.6; color: var(--ds-on-green); margin-top: 22px; }
 .ds-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.ds-shell .ds-continue { background: var(--card); color: var(--primary); padding: 5px 5px 5px 20px; height: auto; gap: 16px; }
+.ds-shell .ds-main .ds-continue { background: var(--card); color: var(--primary); padding: 5px 5px 5px 20px; height: auto; min-height: 54px; gap: 16px; border-radius: 14px; }
 .ds-continue > span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--primary); color: var(--primary-foreground); flex-shrink: 0; }
-.ds-shell .ds-main .ds-practice { background: color-mix(in oklab,var(--card) 10%,transparent); border: 1px solid color-mix(in oklab,var(--card) 40%,transparent); color: var(--primary-foreground); height: auto; min-height: 54px; border-radius: 14px; }
+.ds-shell .ds-main .ds-practice { background: color-mix(in oklab,var(--card) 10%,transparent); border: 1px solid color-mix(in oklab,var(--card) 40%,transparent); color: var(--primary-foreground); height: auto; min-height: 54px; padding-inline: 22px; border-radius: 14px; }
+.ds-shell .ds-main .ds-practice:hover { background: color-mix(in oklab,var(--card) 18%,transparent); color: var(--primary-foreground); }
 .ds-hero-stats { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px; padding: 28px 20px; border-radius: 22px; background: color-mix(in oklab,var(--card) 7%,transparent); border: 1px solid color-mix(in oklab,var(--card) 14%,transparent); }
 .ds-ring { position: relative; width: 120px; height: 120px; flex-shrink: 0; }
 .ds-ring svg { width: 120px; height: 120px; transform: rotate(-90deg); }

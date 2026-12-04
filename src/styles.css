@@ -783,3 +783,39 @@
 .ds-shell .ds-home-grid .ds-card-header > .ds-pill:has(.lucide-lock) { background: var(--muted); color: var(--ds-secondary-text); }
 .ds-shell .ds-main .ds-card h2 { font-weight: 500; }
 .ds-shell .ds-home-grid h2 { font-weight: 400; }
+
+/* Cute animated checkmark for BOLT 12 payment success */
+@keyframes bolt12-pop {
+  0% { transform: scale(0.5); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  80% { transform: scale(0.96); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes bolt12-ring {
+  0% { transform: scale(0.85); opacity: 0.45; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+@keyframes bolt12-check {
+  0% { stroke-dashoffset: 38; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes bolt12-sparkle {
+  0% { transform: scale(0) translate(0, 0); opacity: 0; }
+  35% { transform: scale(1.15) translate(var(--sx), var(--sy)); opacity: 1; }
+  100% { transform: scale(0.4) translate(calc(var(--sx) * 1.45), calc(var(--sy) * 1.45)); opacity: 0; }
+}
+@keyframes bolt12-fade-up {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.bolt12-success-badge { position: relative; width: 56px; height: 56px; display: grid; place-items: center; flex-shrink: 0; }
+.bolt12-success-ring { position: absolute; inset: 0; border-radius: 999px; background: var(--fz-forest); animation: bolt12-ring 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.bolt12-success-circle { position: relative; z-index: 1; width: 56px; height: 56px; border-radius: 999px; background: var(--fz-forest); color: #FFFFFF; display: grid; place-items: center; box-shadow: 0 8px 20px rgba(29, 92, 68, 0.22); animation: bolt12-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.bolt12-success-check { stroke-dasharray: 38; stroke-dashoffset: 38; animation: bolt12-check 0.42s cubic-bezier(0.32, 0.72, 0, 1) 0.22s forwards; }
+.bolt12-sparkle { position: absolute; width: 7px; height: 7px; border-radius: 999px; animation: bolt12-sparkle 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both; }
+.bolt12-fade-up { animation: bolt12-fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .bolt12-success-ring, .bolt12-sparkle { animation: none; opacity: 0; }
+  .bolt12-success-circle, .bolt12-fade-up { animation: none; opacity: 1; transform: none; }
+  .bolt12-success-check { animation: none; stroke-dashoffset: 0; }
+}

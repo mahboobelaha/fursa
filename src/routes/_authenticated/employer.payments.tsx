@@ -246,6 +246,7 @@ function Payments() {
       return next;
     });
     setCompletedPayouts((prev) => [recorded, ...prev]);
+    setOpenProofIds((prev) => ({ ...prev, [payoutId]: false }));
     if (activePayId === payoutId) {
       const nextAwaiting = nextPending.find((p) => !succeededMap[p.id]);
       setActivePayId(nextAwaiting?.id ?? null);
@@ -293,10 +294,11 @@ function Payments() {
           {pendingPayouts.map((payout) => {
             const succeeded = succeededMap[payout.id];
             if (succeeded) {
+              const detailsOpen = !!openProofIds[payout.id];
               return (
                 <article
                   key={payout.id}
-                  className="rounded-lg border border-primary/35 bg-card p-5 sm:p-6 bolt12-fade-up"
+                  className="rounded-lg border border-primary/35 bg-card p-5 sm:p-6 space-y-4 bolt12-fade-up"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-4">
@@ -304,10 +306,22 @@ function Payments() {
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-lg font-semibold text-primary">Payment succeeded</h3>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-primary">
+                          <button
+                            type="button"
+                            aria-expanded={detailsOpen}
+                            onClick={() =>
+                              setOpenProofIds((prev) => ({ ...prev, [payout.id]: !detailsOpen }))
+                            }
+                            className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-primary hover:opacity-85 transition-opacity"
+                            style={{ minHeight: 0 }}
+                          >
                             <ShieldCheck size={12} />
                             BOLT 12 verified
-                          </span>
+                            <ChevronDown
+                              size={12}
+                              className={`transition-transform duration-150 ${detailsOpen ? "rotate-180" : ""}`}
+                            />
+                          </button>
                         </div>
                         <p className="text-sm text-foreground">
                           <strong className="tabular-nums">{formatBtc(succeeded.amountSats)}</strong> paid to{" "}
@@ -327,6 +341,50 @@ function Payments() {
                       <X size={16} />
                     </button>
                   </div>
+
+                  {detailsOpen && (
+                    <div className="rounded-lg border border-border bg-background/70 p-4 space-y-2.5 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-primary">
+                          <Check size={14} strokeWidth={2.5} />
+                          Verified BOLT 12 payer proof · {succeeded.hba} · {succeeded.date}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void copyText(`ok-proof-${payout.id}`, succeeded.payerProof, "BOLT 12 payer proof")
+                          }
+                          className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+                          style={{ minHeight: 0 }}
+                        >
+                          <Copy size={13} />
+                          {copiedId === `ok-proof-${payout.id}` ? "Copied" : "Copy proof"}
+                        </button>
+                      </div>
+                      <dl className="grid gap-2 font-mono text-[11px] leading-relaxed">
+                        <div>
+                          <dt className="font-sans text-muted-foreground">BOLT 12 Payer Proof (lnp1…)</dt>
+                          <dd className="break-all text-foreground">{succeeded.payerProof}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-sans text-muted-foreground">BOLT 12 Invoice</dt>
+                          <dd className="break-all text-foreground">{succeeded.invoice}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-sans text-muted-foreground">Payment Hash (SHA-256)</dt>
+                          <dd className="break-all text-foreground">{succeeded.paymentHash}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-sans text-muted-foreground">Payment Preimage</dt>
+                          <dd className="break-all text-foreground">{succeeded.preimage}</dd>
+                        </div>
+                        <div>
+                          <dt className="font-sans text-muted-foreground">Payer Proof Signature (BIP-340)</dt>
+                          <dd className="break-all text-foreground">{succeeded.payerSignature}</dd>
+                        </div>
+                      </dl>
+                    </div>
+                  )}
                 </article>
               );
             }

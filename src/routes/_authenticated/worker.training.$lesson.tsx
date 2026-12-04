@@ -32,7 +32,7 @@ function LessonPageBody() {
   const { lesson: slug } = Route.useParams();
   const { data: l } = useSuspenseQuery(lessonQuery(slug));
   const [i, setI] = useState(0);
-  const [stepDone, setStepDone] = useState(false);
+  const [doneSteps, setDoneSteps] = useState<number[]>([]);
   const [saving, setSaving] = useState(false);
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -41,6 +41,9 @@ function LessonPageBody() {
   const step = l.steps[i];
   const gated = step?.type === "check" || step?.type === "practice";
   const last = i === l.steps.length - 1;
+  const stepDone = l.completed || doneSteps.includes(i);
+  const setStepDone = (v: boolean) => { if (v) setDoneSteps((d) => (d.includes(i) ? d : [...d, i])); };
+  const prevLesson = l.siblings.find((s) => s.position === l.position - 1);
   const nextLesson = l.siblings.find((s) => s.position === l.position + 1);
 
   async function finish() {
@@ -53,7 +56,7 @@ function LessonPageBody() {
       toast.success("Lesson complete");
       if (nextLesson) navigate({ to: "/worker/training/$lesson", params: { lesson: nextLesson.slug } });
       else navigate({ to: "/worker/training" });
-      setI(0); setStepDone(false);
+      setI(0); setDoneSteps([]);
     } catch (e) { toast.error((e as Error).message); } finally { setSaving(false); }
   }
 
@@ -69,10 +72,10 @@ function LessonPageBody() {
         {step && <Step step={step} tasks={l.tasks} onDone={() => setStepDone(true)} />}
       </div>
       <div className="mt-8 flex justify-between gap-3">
-        <Button variant="outline" disabled={i === 0} onClick={() => { setI(i - 1); setStepDone(false); }}><ArrowLeft />Back</Button>
+        <Button variant="outline" onClick={() => { if (i > 0) setI(i - 1); else if (prevLesson) navigate({ to: "/worker/training/$lesson", params: { lesson: prevLesson.slug } }); else navigate({ to: "/worker/training" }); }}><ArrowLeft />{i === 0 ? (prevLesson ? "Previous lesson" : "Training") : "Back"}</Button>
         {last
           ? <Button disabled={(gated && !stepDone) || saving} onClick={finish}>{l.completed ? "Continue" : "Complete lesson"} <ArrowRight /></Button>
-          : <Button disabled={gated && !stepDone} onClick={() => { setI(i + 1); setStepDone(false); }}>Continue <ArrowRight /></Button>}
+          : <Button disabled={gated && !stepDone} onClick={() => setI(i + 1)}>Continue <ArrowRight /></Button>}
       </div>
     </div>
   );

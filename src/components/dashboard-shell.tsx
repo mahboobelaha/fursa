@@ -45,7 +45,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           {notifications && <div className="ds-popover"><div className="flex items-center justify-between gap-4"><h2>Notifications</h2><Button variant="ghost" size="icon" aria-label="Close notifications" onClick={() => setNotifications(false)}><X/></Button></div><p className="section-copy">Updates appear in your workspace.</p><Button asChild variant="outline"><Link to={account.role === 'worker' ? '/worker/work' : account.role === 'employer' ? '/employer/submissions' : '/admin/organizations'}>View updates</Link></Button></div>}
         </div>
         <div className="ds-popover-anchor">
-          <Button variant="ghost" className="ds-account" aria-expanded={accountOpen} aria-label="Account menu" onClick={() => { setAccountOpen(!accountOpen); setNotifications(false); }}><span className="ds-avatar">{firstName.charAt(0).toUpperCase()}</span><span className="ds-account-copy"><strong>{firstName}</strong><small>Private profile</small></span><ChevronDown size={16}/></Button>
+          <Button variant="ghost" className="ds-account" aria-expanded={accountOpen} aria-label="Account menu" onClick={() => { setAccountOpen(!accountOpen); setNotifications(false); }}><span className="ds-avatar">{firstName.charAt(0).toUpperCase()}</span><span className="ds-account-copy"><strong>{firstName}</strong></span><ChevronDown size={16}/></Button>
           {accountOpen && <div className="ds-popover ds-account-menu"><Button variant="ghost" asChild><Link to={profileTo}><ShieldCheck/>Profile & privacy</Link></Button><Button variant="ghost" onClick={() => { setHelp(true); setAccountOpen(false); }}><HelpCircle/>Help</Button><SignOutButton/></div>}
         </div>
       </div>

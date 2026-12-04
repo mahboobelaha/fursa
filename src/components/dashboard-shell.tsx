@@ -60,13 +60,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           <footer className="ds-footer" aria-label="Workspace footer">
             <div className="ds-footer-brand">
               <Link to={account.role === 'worker' ? '/worker' : account.role === 'employer' ? '/employer' : '/dashboard'} className="ds-footer-logo" aria-label="Fursa home">
-                <svg width="14" height="14" viewBox="0 0 26 26" aria-hidden="true">
-                  <rect width="11" height="11" rx="3" fill="var(--fz-forest)" />
-                  <rect x="14" width="11" height="11" rx="3" fill="var(--ds-logo-light)" />
-                  <rect y="14" width="11" height="11" rx="3" fill="var(--fz-forest)" />
-                  <rect x="14" y="14" width="11" height="11" rx="3" fill="var(--fz-forest)" />
-                </svg>
-                <span>fursa.</span>
+                fursa.
               </Link>
               <span aria-hidden="true">·</span>
               <span>

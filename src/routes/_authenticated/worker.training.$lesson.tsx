@@ -3,7 +3,7 @@ import { useState } from "react";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { lessonQuery, trainingQuery } from "@/lib/training-query";
 import { completeLesson, submitPractice, type LessonStep } from "@/lib/training.functions";
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { TrainingNav, TrainingStep } from "@/components/training-step";
 import { shuffledOrder } from "@/lib/shuffle";
+import { BadgeCelebration } from "@/components/badge-celebration";
 
 const isAnswered = (s: LessonStep) => s.type === "check" || s.type === "practice";
 
@@ -38,6 +39,7 @@ function LessonPageBody() {
   const [i, setI] = useState(0);
   const [doneSteps, setDoneSteps] = useState<number[]>([]);
   const [saving, setSaving] = useState(false);
+  const [earned, setEarned] = useState<string | null>(null);
   const qc = useQueryClient();
   const navigate = useNavigate();
   const complete = useServerFn(completeLesson);
@@ -57,6 +59,12 @@ function LessonPageBody() {
       await complete({ data: { lessonId: l.id } });
       await qc.invalidateQueries({ queryKey: ["training"] });
       await qc.invalidateQueries({ queryKey: ["training-lesson"] });
+      // Finishing a module's last lesson for the first time earns its badge: celebrate before moving on.
+      if (!l.completed && !nextLesson) {
+        const fresh = await Promise.resolve().then(() => qc.fetchQuery(trainingQuery)).catch(() => null);
+        const badge = fresh?.badges?.find((b) => b.position === l.module?.position);
+        if (badge) { setEarned(badge.title); return; }
+      }
       toast.success("Lesson complete");
       if (nextLesson) navigate({ to: "/worker/training/$lesson", params: { lesson: nextLesson.slug } });
       else navigate({ to: "/worker/training" });
@@ -80,6 +88,7 @@ function LessonPageBody() {
           ? <Button disabled={(gated && !stepDone) || saving} onClick={finish}>{l.completed ? "Continue" : "Complete lesson"} <ArrowRight /></Button>
           : <Button disabled={gated && !stepDone} onClick={() => setI(i + 1)}>Continue <ArrowRight /></Button>}
       />
+      {earned && <BadgeCelebration title={`${earned} — Module Badge`} onContinue={() => navigate({ to: "/worker/training" })} onView={() => navigate({ to: "/worker/credentials", hash: `badge-module-${l.module?.position}` })} />}
     </div>
   );
 }
@@ -187,7 +196,7 @@ function Practice({ task, onDone }: { task: Task; onDone: () => void }) {
       <fieldset className="mt-5" disabled={!!fb}>
         <legend className="font-medium">Why?</legend>
         <div className="mt-2 flex flex-wrap gap-2">
-          {task.reason_options.map((o) => { const on = reasons.includes(o.value); return <Button key={o.value} type="button" size="sm" variant={on ? "default" : "outline"} onClick={() => setReasons(on ? reasons.filter((r) => r !== o.value) : [...reasons, o.value])}>{on && <Check />}{o.label}</Button>; })}
+          {task.reason_options.map((o) => { const on = reasons.includes(o.value); return <Button key={o.value} type="button" size="sm" className="ds-chip" aria-pressed={on} variant={on ? "default" : "outline"} onClick={() => setReasons(on ? reasons.filter((r) => r !== o.value) : [...reasons, o.value])}>{o.label}</Button>; })}
         </div>
       </fieldset>
       <label className="mt-5 block font-medium" htmlFor="explain">Explain your decision</label>

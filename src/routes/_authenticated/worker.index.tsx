@@ -10,7 +10,6 @@ import { passportQuery, payoutQuery, myWorkQuery } from '@/lib/work-query';
 import { currentTrainingModule } from '@/lib/dashboard-training';
 import { journeyLabels } from '@/lib/dashboard-navigation';
 import { Button } from '@/components/ui/button';
-import { DemoJourney } from '@/components/demo-journey';
 import { demoAcademyQuery } from '@/lib/demo-query';
 import { DashboardPattern } from '@/components/dashboard-pattern';
 
@@ -49,6 +48,5 @@ function WorkerHome() {
       <article className="ds-card"><div className="ds-card-header"><span>Opportunities</span>{!credential && <span className="ds-pill"><Lock size={12}/>After certification</span>}</div><h2>Paid AI evaluation projects</h2><p className="section-copy">Remote projects from employer partners, matched to your verified skills and languages.</p><Link to="/worker/opportunities">{credential ? 'Explore opportunities' : 'See what to expect'} <ArrowRight size={16}/></Link></article>
     </section>
     <section className="ds-privacy"><span className="ds-privacy-icon"><ShieldCheck/></span><div><strong>Private identity. Verified ability.</strong><p>Employers see your first name or chosen display name and professional skills, not your last name, contact details or exact location.</p></div><Link to="/worker/profile">Privacy settings <ArrowRight size={16}/></Link></section>
-    <DemoJourney/>
   </div>;
 }

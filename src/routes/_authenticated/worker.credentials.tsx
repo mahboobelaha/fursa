@@ -1,14 +1,17 @@
+import { useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { BadgeCheck, ShieldCheck } from "lucide-react";
 import { passportQuery } from "@/lib/work-query";
+import { trainingQuery } from "@/lib/training-query";
 import { pageHead } from "@/lib/metadata";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AwardSeal } from "@/components/award-seal";
 
 export const Route = createFileRoute("/_authenticated/worker/credentials")({
   head: () => pageHead("Skill Passport", "Your verified Fursa credentials and professional profile."),
-  loader: ({ context }) => context.queryClient.ensureQueryData(passportQuery),
+  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(passportQuery), context.queryClient.ensureQueryData(trainingQuery)]),
   errorComponent: ({ error }) => <p role="alert" className="py-10">{String(error instanceof Error ? error.message : error)}</p>,
   component: Passport,
 });
@@ -17,6 +20,12 @@ const fmt = (d: string) => new Date(d).toLocaleDateString(undefined, { year: "nu
 
 function Passport() {
   const { data: p } = useSuspenseQuery(passportQuery);
+  const { data: training } = useSuspenseQuery(trainingQuery);
+  // Arriving from "View badge" lands on that badge rather than the top of the page.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "center" }));
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const cred = p.credentials.find((c: { slug: string }) => c.slug === "ai-evaluation-specialist");
   return (
     <div className="py-10 space-y-8 max-w-4xl">
@@ -58,7 +67,8 @@ function Passport() {
       </section>
 
       <section className="grid gap-4 md:grid-cols-2">
-        {(p.credentials as { id: string; isDemo: boolean; title: string; score: number; issuedAt: string; demonstratedSkills: string[] }[]).filter(c => c.isDemo).map(c => <article key={c.id} className="rounded-lg border border-border bg-card p-6 md:col-span-2"><Badge variant="secondary">Demonstration award · Demo projects only</Badge><h2 className="font-semibold text-lg mt-3">{c.title}</h2><dl className="grid gap-3 text-sm sm:grid-cols-2 mt-4"><Row k="Completion date" v={fmt(c.issuedAt)} /><Row k="Assessment result" v={`${c.score}% · Passed`} /></dl><div className="flex flex-wrap gap-2 mt-4">{c.demonstratedSkills.map(skill => <Badge key={skill} variant="secondary">{skill}</Badge>)}</div><Button variant="outline" asChild className="mt-4"><Link to="/worker/opportunities">View Eligible Opportunities</Link></Button></article>)}
+        {(training.badges ?? []).map(b => <article key={b.moduleId} id={`badge-module-${b.position}`} className="award-card rounded-lg border border-border bg-card p-6 md:col-span-2"><div className="award-body"><Badge variant="secondary">Training badge · Module {b.position} of {training.modules.length}</Badge><h2 className="font-semibold text-lg mt-3">{b.title} — Module Badge</h2><dl className="grid gap-3 text-sm sm:grid-cols-2 mt-4"><Row k="Completion date" v={b.earnedAt ? fmt(b.earnedAt) : "Completed"} /><Row k="Lessons completed" v={`${b.lessons} of ${b.lessons}`} /></dl><Button variant="outline" asChild className="mt-4"><Link to="/worker/training">View training</Link></Button></div><AwardSeal className="award-seal" /></article>)}
+        {(p.credentials as { id: string; isDemo: boolean; title: string; score: number; issuedAt: string; demonstratedSkills: string[] }[]).filter(c => c.isDemo).map(c => <article key={c.id} className="award-card rounded-lg border border-border bg-card p-6 md:col-span-2"><div className="award-body"><Badge variant="secondary">Demonstration award · Demo projects only</Badge><h2 className="font-semibold text-lg mt-3">{c.title}</h2><dl className="grid gap-3 text-sm sm:grid-cols-2 mt-4"><Row k="Completion date" v={fmt(c.issuedAt)} /><Row k="Assessment result" v={`${c.score}% · Passed`} /></dl><div className="flex flex-wrap gap-2 mt-4">{c.demonstratedSkills.map(skill => <Badge key={skill} variant="secondary">{skill}</Badge>)}</div><Button variant="outline" asChild className="mt-4"><Link to="/worker/opportunities">View Eligible Opportunities</Link></Button></div><AwardSeal className="award-seal" /></article>)}
         <article className="rounded-lg border border-border p-6">
           <h2 className="font-semibold">Professional background</h2>
           <p className="text-sm mt-3">{p.background?.areas.join(", ") || "Not available"}</p>

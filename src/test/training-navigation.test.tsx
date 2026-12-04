@@ -7,6 +7,7 @@ const state = vi.hoisted(() => ({
   stage: 0,
   submit: vi.fn(),
   invalidate: vi.fn().mockResolvedValue(undefined),
+  fetch: vi.fn(),
   lessonData: null as unknown,
   reverse: false,
 }));
@@ -17,7 +18,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: () => state.submit }));
 vi.mock("@tanstack/react-query", () => ({
-  useQueryClient: () => ({ invalidateQueries: state.invalidate }),
+  useQueryClient: () => ({ invalidateQueries: state.invalidate, fetchQuery: state.fetch }),
   useSuspenseQuery: (q: { kind: string }) => ({ data: q.kind === "demo" ? [{
     slug: state.params.track, title: "Demo", skills: [], lesson: "Lesson", progress: { stage: state.stage },
     practice: { prompt: "Practice prompt", options: ["A", "B"] },
@@ -48,7 +49,7 @@ import { Route as LessonRoute } from "../routes/_authenticated/worker.training.$
 const PracticePage = PracticeRoute.options.component as ComponentType;
 const DemoPage = DemoRoute.options.component as ComponentType;
 const LessonPage = LessonRoute.options.component as ComponentType;
-beforeEach(() => { state.params = { task: "first", track: "ai-evaluation-specialist", lesson: "first" }; state.stage = 0; state.lessonData = null; state.reverse = false; state.submit.mockReset(); state.invalidate.mockClear(); });
+beforeEach(() => { state.params = { task: "first", track: "ai-evaluation-specialist", lesson: "first" }; state.stage = 0; state.lessonData = null; state.reverse = false; state.submit.mockReset(); state.invalidate.mockClear(); state.fetch.mockReset(); });
 afterEach(cleanup);
 
 describe("training answer isolation", () => {
@@ -80,6 +81,26 @@ describe("training answer isolation", () => {
     expect(screen.getByRole("button", { name: "Back" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "A" })).toBeEnabled();
+  });
+  it("celebrates the badge when the last lesson of a module is completed", async () => {
+    state.lessonData = { id: "last", title: "Lesson", completed: false, steps: [{ type: "learn", title: "Read", body: "Body" }], tasks: [], siblings: [], position: 4, module: { position: 1 } };
+    state.submit.mockResolvedValue({ ok: true });
+    state.fetch.mockResolvedValue({ badges: [{ position: 1, title: "Foundations" }] });
+    render(<LessonPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Complete lesson" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("Badge earned");
+    expect(dialog).toHaveTextContent("Foundations — Module Badge");
+  });
+  it("skips the celebration when the module is not finished", async () => {
+    state.lessonData = { id: "last", title: "Lesson", completed: false, steps: [{ type: "learn", title: "Read", body: "Body" }], tasks: [], siblings: [], position: 4, module: { position: 1 } };
+    state.submit.mockResolvedValue({ ok: true });
+    state.fetch.mockResolvedValue({ badges: [] });
+    render(<LessonPage />);
+    fireEvent.click(screen.getByRole("button", { name: "Complete lesson" }));
+    await waitFor(() => expect(state.fetch).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Complete lesson" })).toBeEnabled());
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
   const practiceLesson = () => ({
     id: "practice-lesson", title: "Lesson", steps: [{ type: "practice", task: "t" }], siblings: [], position: 1, module: { position: 1 },

@@ -22,12 +22,15 @@ export const getTraining = createServerFn({ method: "GET" })
     const { data: lessons } = modIds.length
       ? await sb.from("training_lessons").select("id, module_id, position, slug, title, summary").in("module_id", modIds).order("position")
       : { data: [] };
-    const { data: prog } = await sb.from("worker_lesson_progress").select("lesson_id").eq("worker_id", context.userId);
+    const { data: prog } = await sb.from("worker_lesson_progress").select("lesson_id, completed_at").eq("worker_id", context.userId);
     const completed = new Set((prog ?? []).map((r) => r.lesson_id));
     const modules = (mods ?? []).map((m) => ({ ...m, lessons: (lessons ?? []).filter((l) => l.module_id === m.id).map((l) => ({ ...l, completed: completed.has(l.id) })) }));
     const progress = computeProgress(modules, completed);
     const next = (lessons ?? []).find((l) => l.id === progress.nextLessonId) ?? null;
-    return { pathway: p, modules, progress, nextLessonSlug: next?.slug ?? null };
+    // A finished module earns a badge, dated by its last completed lesson.
+    const doneAt = new Map((prog ?? []).map((r) => [r.lesson_id, r.completed_at]));
+    const badges = modules.filter((m) => progress.perModule.find((x) => x.id === m.id)?.complete).map((m) => ({ moduleId: m.id, position: m.position, title: m.title, lessons: m.lessons.length, earnedAt: m.lessons.map((l) => doneAt.get(l.id) ?? "").sort().at(-1) ?? "" }));
+    return { pathway: p, modules, progress, badges, nextLessonSlug: next?.slug ?? null };
   });
 
 export const getLesson = createServerFn({ method: "GET" })

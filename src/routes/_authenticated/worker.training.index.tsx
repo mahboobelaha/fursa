@@ -6,6 +6,7 @@ import { pageHead } from "@/lib/metadata";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { currentTrainingModule } from "@/lib/dashboard-training";
+import { AwardSeal } from "@/components/award-seal";
 
 export const Route = createFileRoute("/_authenticated/worker/training/")({
   head: () => pageHead("Training", "AI Evaluation Specialist: professional training and work simulation."),
@@ -25,7 +26,6 @@ function TrainingPage() {
           <h1 className="section-title mt-3">{p.title}</h1>
           <p className="section-copy mt-3 max-w-2xl">{p.description}</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button asChild variant="outline"><Link to="/worker/training/demo">Demo Training <ArrowRight /></Link></Button>
             {nextLessonSlug && (
               <Button asChild><Link to="/worker/training/$lesson" params={{ lesson: nextLessonSlug }}>{progress.overall === 0 ? "Start Training" : "Continue Training"} <ArrowRight /></Link></Button>
             )}
@@ -72,7 +72,7 @@ function TrainingPage() {
                     <p className="section-copy text-sm mt-1">{m.description}</p>
                   </div>
                   {m.is_available
-                    ? <Badge>{mp?.complete ? "Completed" : `${mp?.pct ?? 0}%`}</Badge>
+                    ? (mp?.complete ? <Link to="/worker/credentials" hash={`badge-module-${m.position}`} className="award-link"><AwardSeal className="award-seal-sm" /><span>Badge earned</span></Link> : <Badge>{`${mp?.pct ?? 0}%`}</Badge>)
                     : <Badge variant="secondary" className="gap-1"><Lock size={12} />Locked</Badge>}
                 </div>
                 {m.is_available && (

@@ -2,7 +2,7 @@ import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Check, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
 import { accountQuery } from "@/lib/account-query";
 import { workerProfileQuery } from "@/lib/worker-query";
 import { saveWorkerProfile, workerProfileSchema, type WorkerProfileInput } from "@/lib/worker.functions";
@@ -88,8 +88,8 @@ function Onboarding() {
   const chips = (k: "other_languages" | "experience_areas" | "skills" | "work_interests", options: string[]) => (
     <div className="flex flex-wrap gap-2">
       {Array.from(new Set([...options, ...f[k]])).map((o) => (
-        <Button key={o} type="button" size="sm" variant={f[k].includes(o) ? "default" : "outline"} onClick={() => toggle(k, o)} aria-pressed={f[k].includes(o)}>
-          {f[k].includes(o) && <Check />}{o}
+        <Button key={o} type="button" size="sm" className="ds-chip" variant={f[k].includes(o) ? "default" : "outline"} onClick={() => toggle(k, o)} aria-pressed={f[k].includes(o)}>
+          {o}
         </Button>
       ))}
     </div>

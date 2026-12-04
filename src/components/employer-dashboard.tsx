@@ -1,3 +1,4 @@
+import { formatBtc } from "@/lib/bitcoin-format";
 import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ShieldCheck, Award } from "lucide-react";
@@ -5,7 +6,6 @@ import { employerDashboardQuery } from "@/lib/review-query";
 import { ASSIGNMENT_LABEL, PAYMENT_LABEL } from "@/lib/opportunity-requirements";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatBtc } from "@/lib/bitcoin-format";
 
 export function EmployerDashboard() {
   const { data } = useSuspenseQuery(employerDashboardQuery);

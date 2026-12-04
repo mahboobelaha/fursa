@@ -1,3 +1,4 @@
+import { formatBtc } from "@/lib/bitcoin-format";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { accountQuery } from "@/lib/account-query";
@@ -5,7 +6,6 @@ import { submissionsAdminQuery } from "@/lib/work-query";
 import { ASSIGNMENT_LABEL, PAYMENT_LABEL } from "@/lib/opportunity-requirements";
 import { pageHead } from "@/lib/metadata";
 import { Badge } from "@/components/ui/badge";
-import { formatBtc } from "@/lib/bitcoin-format";
 
 export const Route = createFileRoute("/_authenticated/admin/work")({
   head: () => pageHead("Project submissions", "Admin view of worker project submissions."),

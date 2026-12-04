@@ -1,3 +1,4 @@
+import { formatBtc } from "@/lib/bitcoin-format";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { myWorkQuery } from "@/lib/work-query";
@@ -5,7 +6,6 @@ import { ASSIGNMENT_LABEL, PAYMENT_LABEL, workBucket } from "@/lib/opportunity-r
 import { pageHead } from "@/lib/metadata";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatBtc } from "@/lib/bitcoin-format";
 
 export const Route = createFileRoute("/_authenticated/worker/work/")({
   head: () => pageHead("My Work", "Your active, submitted and completed projects."),

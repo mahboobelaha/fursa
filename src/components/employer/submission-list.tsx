@@ -1,8 +1,8 @@
+import { formatBtc } from "@/lib/bitcoin-format";
 import { Link } from "@tanstack/react-router";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-import { formatBtc } from "@/lib/bitcoin-format";
   ASSIGNMENT_LABEL,
   PAYMENT_LABEL,
   type AssignmentStatus,

@@ -1,3 +1,4 @@
+import { formatBtc } from "@/lib/bitcoin-format";
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Check, Lock, ArrowRight, ChevronRight, ShieldCheck, Zap } from 'lucide-react';
@@ -12,7 +13,6 @@ import { Button } from '@/components/ui/button';
 import { DemoJourney } from '@/components/demo-journey';
 import { demoAcademyQuery } from '@/lib/demo-query';
 import { DashboardPattern } from '@/components/dashboard-pattern';
-import { formatBtc } from "@/lib/bitcoin-format";
 
 export const Route = createFileRoute('/_authenticated/worker/')({
   head: () => pageHead('Worker home', 'Your Fursa journey from verification to paid digital work.'),

@@ -1,3 +1,4 @@
+import { formatBtc } from "@/lib/bitcoin-format";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -11,7 +12,6 @@ import { PAYMENT_LABEL, type PaymentStatus } from "@/lib/opportunity-requirement
 import { pageHead } from "@/lib/metadata";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { formatBtc } from "@/lib/bitcoin-format";
 
 export const Route = createFileRoute("/_authenticated/worker/earnings")({
   head: () => pageHead("Earnings", "Your approved earnings and Lightning payout settings."),

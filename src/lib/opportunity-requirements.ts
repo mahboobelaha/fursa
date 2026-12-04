@@ -49,7 +49,7 @@ export function canReview(s: AssignmentStatus): boolean {
 }
 export const PAYMENT_STATUSES = ["not_ready", "ready", "processing", "paid", "failed"] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
-export const PAYMENT_LABEL: Record<PaymentStatus, string> = { not_ready: "Not ready", ready: "Ready for Payment", processing: "Processing", paid: "Paid", failed: "Failed" };
+export const PAYMENT_LABEL: Record<PaymentStatus, string> = { not_ready: "Not ready", ready: "Awaiting payment", processing: "Processing", paid: "Paid", failed: "Failed" };
 export const QUALITY_RATINGS = ["excellent", "good", "needs_revision", "reject"] as const;
 export type QualityRating = (typeof QUALITY_RATINGS)[number];
 export const QUALITY_LABEL: Record<QualityRating, string> = { excellent: "Excellent", good: "Good", needs_revision: "Needs Revision", reject: "Reject" };

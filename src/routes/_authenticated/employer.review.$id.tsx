@@ -255,7 +255,7 @@ function ReviewBody() {
                 <AlertDialogTitle>Approve {w.name}'s submission?</AlertDialogTitle>
                 <AlertDialogDescription>
                   This will mark the work as complete and make the agreed payment of{" "}
-                  {formatBtc(s.payment)} ready for payment.
+                  {formatBtc(s.payment)} awaiting payment.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>

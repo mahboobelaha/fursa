@@ -87,7 +87,7 @@ function Earnings() {
 
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-lg border border-border bg-card p-5">
-            <p className="text-sm text-muted-foreground">Ready for payment</p>
+            <p className="text-sm text-muted-foreground">Awaiting payment</p>
             <p className="text-3xl font-semibold mt-2 tabular-nums">{formatBtc(data.ready)}</p>
           </div>
           <div className="rounded-lg border border-border bg-card p-5">

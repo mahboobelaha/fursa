@@ -43,12 +43,19 @@ export const getLesson = createServerFn({ method: "GET" })
     const { data: tasks } = taskSlugs.length
       ? await sb.from("training_practice_tasks").select("id, slug, instructions, user_prompt, response_a, response_b, choice_options, reason_options").in("slug", taskSlugs)
       : { data: [] };
-    const { data: done } = await sb.from("worker_lesson_progress").select("lesson_id").eq("worker_id", context.userId).eq("lesson_id", l.id);
+    // Lesson practice is ungraded, so its answers ship with the lesson and are checked in the browser like quiz steps.
+    const taskIds = (tasks ?? []).map((t) => t.id);
+    const [{ data: done }, answers] = await Promise.all([
+      sb.from("worker_lesson_progress").select("lesson_id").eq("worker_id", context.userId).eq("lesson_id", l.id),
+      taskIds.length
+        ? import("@/integrations/supabase/client.server").then(({ supabaseAdmin }) => supabaseAdmin.from("training_practice_answers").select("task_id, expected_choice, correct_feedback, incorrect_feedback").in("task_id", taskIds)).then((r) => r.data ?? [])
+        : Promise.resolve([]),
+    ]);
     return {
       id: l.id, slug: l.slug, title: l.title, summary: l.summary, position: l.position,
       module: l.training_modules, steps, completed: (done ?? []).length > 0,
       siblings: siblings ?? [],
-      tasks: (tasks ?? []).map((t) => ({ ...t, choice_options: t.choice_options as { value: string; label: string }[], reason_options: t.reason_options as { value: string; label: string }[] })),
+      tasks: (tasks ?? []).map((t) => ({ ...t, choice_options: t.choice_options as { value: string; label: string }[], reason_options: t.reason_options as { value: string; label: string }[], answer: answers.find((a) => a.task_id === t.id) ?? null })),
     };
   });
 

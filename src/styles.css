@@ -630,9 +630,39 @@
 }
 .ds-shell *, .ds-help * { letter-spacing: 0 !important; }
 .ds-shell svg { stroke-width: 1.8; flex-shrink: 0; }
-.ds-shell :is(button,a,input,select,textarea,[role='button']) { min-height: 44px; }
+.ds-shell :is(button,a,input,select,textarea,[role='button']):not([role='checkbox'],[role='radio'],[role='switch'],[type='checkbox'],[type='radio']) { min-height: 44px; }
 .ds-shell :is(button,a,input,select,textarea,[role='button']):focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; box-shadow: none; }
 .ds-shell [data-slot='button'] { border-radius: 14px; font-weight: 500; white-space: normal; }
+/* Training players: reading sits on the page, anything answered sits in a gold panel, and Back/Continue stay pinned to the window. */
+.ds-main:has(.ts-page) { padding-top: 20px; padding-bottom: 0; }
+.ts-page { max-width: 48rem; padding-bottom: 92px; }
+.ts-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.ts-back { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--muted-foreground); }
+.ts-back:hover { color: var(--foreground); }
+.ds-shell .ts-top .ts-back { min-height: 32px; }
+.ds-main .ts-page .section-title { font-size: 26px; line-height: 1.2; }
+.ts-quiz { border: 1px solid color-mix(in oklab, var(--fz-lightning) 55%, transparent); border-left: 6px solid var(--fz-lightning); border-radius: 18px; background: color-mix(in oklab, var(--fz-gold) 28%, var(--card)); padding: 20px 24px; }
+.ts-feedback { min-height: 46px; margin-top: 14px; font-size: 14px; display: flex; align-items: center; }
+.ts-alert, .ts-gentle { display: flex; align-items: flex-start; gap: 8px; width: 100%; border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 10px 14px; }
+.ts-alert { border-color: var(--destructive); background: color-mix(in oklab, var(--destructive) 10%, var(--card)); }
+.ts-alert > svg { margin-top: 1px; }
+.ts-seg { height: 6px; flex: 1; border-radius: 999px; background: var(--border); }
+.ts-seg[data-kind='quiz'] { background: var(--fz-gold); }
+.ts-seg[data-state='current'] { background: color-mix(in oklab, var(--primary) 50%, transparent); }
+.ts-seg[data-kind='quiz'][data-state='current'] { background: var(--fz-lightning); }
+.ts-seg[data-state='done'] { background: var(--primary); }
+.ts-nav { position: fixed; inset-inline: 240px 0; bottom: 0; z-index: 40; background: var(--background); border-top: 1px solid var(--fz-line); }
+.ts-nav-inner { max-width: 1600px; margin-inline: auto; padding: 14px 40px; }
+.ts-nav-row { max-width: 48rem; display: flex; justify-content: space-between; gap: 12px; }
+.ts-nav-row [data-slot='button'] { min-width: 11rem; }
+@media (max-width: 1200px) { .ts-nav-inner { padding-inline: 28px; } }
+@media (max-width: 760px) {
+  .ts-page { padding-bottom: calc(154px + max(8px, env(safe-area-inset-bottom))); }
+  .ts-quiz { padding: 16px; }
+  .ts-nav { inset-inline: 0; bottom: calc(73px + max(8px, env(safe-area-inset-bottom))); }
+  .ts-nav-inner { padding: 10px 18px; }
+  .ts-nav-row [data-slot='button'] { min-width: 0; flex: 1; }
+}
 .ds-shell [data-slot='badge'] { background: var(--secondary); color: var(--primary); border: 0; border-radius: 9px; }
 .ds-topbar { min-height: 90px; padding: 18px 36px; border-bottom: 1px solid var(--fz-line); display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .ds-logo { display: inline-flex; align-items: center; gap: 12px; font-size: 32px; font-weight: 600; color: var(--primary); }

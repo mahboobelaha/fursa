@@ -146,7 +146,7 @@ function RootComponent() {
       <AuthProvider>
         {!hideHeader && <SiteHeader />}
         <Outlet />
-        <Toaster />
+        <Toaster position="top-center" />
       </AuthProvider>
     </QueryClientProvider>
   );

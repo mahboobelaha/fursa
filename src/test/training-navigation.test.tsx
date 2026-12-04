@@ -7,6 +7,8 @@ const state = vi.hoisted(() => ({
   stage: 0,
   submit: vi.fn(),
   invalidate: vi.fn().mockResolvedValue(undefined),
+  lessonData: null as unknown,
+  reverse: false,
 }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: { component: ComponentType }) => ({ options, useParams: () => state.params }),
@@ -20,7 +22,7 @@ vi.mock("@tanstack/react-query", () => ({
     slug: state.params.track, title: "Demo", skills: [], lesson: "Lesson", progress: { stage: state.stage },
     practice: { prompt: "Practice prompt", options: ["A", "B"] },
     assessment: [{ prompt: "First assessment", options: ["A", "B"] }, { prompt: "Second assessment", options: ["A", "B"] }],
-  }] : q.kind === "lesson" ? {
+  }] : q.kind === "lesson" ? state.lessonData ?? {
     id: state.params.lesson, title: "Lesson", steps: [
       { type: "check", question: "First check", options: ["A", "B"], answer: 0, explain: "Feedback" },
       { type: "check", question: "Second check", options: ["A", "B"], answer: 1, explain: "Feedback" },
@@ -35,6 +37,7 @@ vi.mock("@/lib/evaluation-query", () => ({ practiceOverviewQuery: { queryKey: ["
 vi.mock("@/lib/evaluation.functions", () => ({ submitPracticeEvaluation: vi.fn() }));
 vi.mock("@/lib/demo-query", () => ({ demoAcademyQuery: { kind: "demo", queryKey: ["worker", "demo-academy"] } }));
 vi.mock("@/lib/demo.functions", () => ({ saveDemoStage: vi.fn() }));
+vi.mock("@/lib/shuffle", () => ({ shuffledOrder: (n: number) => { const order = Array.from({ length: n }, (_, i) => i); return state.reverse ? order.reverse() : order; } }));
 vi.mock("@/lib/training-query", () => ({ lessonQuery: () => ({ kind: "lesson" }), trainingQuery: {} }));
 vi.mock("@/lib/training.functions", () => ({ completeLesson: vi.fn(), submitPractice: vi.fn() }));
 import { Route as PracticeRoute } from "../routes/_authenticated/worker.practice.$task";
@@ -45,7 +48,7 @@ import { Route as LessonRoute } from "../routes/_authenticated/worker.training.$
 const PracticePage = PracticeRoute.options.component as ComponentType;
 const DemoPage = DemoRoute.options.component as ComponentType;
 const LessonPage = LessonRoute.options.component as ComponentType;
-beforeEach(() => { state.params = { task: "first", track: "ai-evaluation-specialist", lesson: "first" }; state.stage = 0; state.submit.mockReset(); state.invalidate.mockClear(); });
+beforeEach(() => { state.params = { task: "first", track: "ai-evaluation-specialist", lesson: "first" }; state.stage = 0; state.lessonData = null; state.reverse = false; state.submit.mockReset(); state.invalidate.mockClear(); });
 afterEach(cleanup);
 
 describe("training answer isolation", () => {
@@ -77,6 +80,47 @@ describe("training answer isolation", () => {
     expect(screen.getByRole("button", { name: "Back" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "A" })).toBeEnabled();
+  });
+  const practiceLesson = () => ({
+    id: "practice-lesson", title: "Lesson", steps: [{ type: "practice", task: "t" }], siblings: [], position: 1, module: { position: 1 },
+    tasks: [{
+      id: "task-1", slug: "t", instructions: "", user_prompt: "Prompt", response_a: "First", response_b: "Second",
+      choice_options: [{ value: "a", label: "Response A" }, { value: "b", label: "Response B" }],
+      reason_options: [{ value: "relevant", label: "More relevant" }],
+      answer: { task_id: "task-1", expected_choice: "b", correct_feedback: "Good evaluation. Response B fits.", incorrect_feedback: "Not quite. Response B is stronger than Response A." },
+    }],
+  });
+  const answerPractice = (choice: string) => {
+    fireEvent.click(screen.getByRole("button", { name: choice }));
+    fireEvent.click(screen.getByRole("button", { name: "More relevant" }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "A clear explanation" } });
+    fireEvent.click(screen.getByRole("button", { name: "Submit evaluation" }));
+  };
+  it("grades a lesson practice task at once and saves the attempt without waiting for it", () => {
+    state.lessonData = practiceLesson();
+    state.submit.mockReturnValue(new Promise(() => {})); // The save never returns: feedback must not depend on it.
+    render(<LessonPage />);
+    answerPractice("Response A");
+    expect(screen.getByRole("status")).toHaveTextContent("Not quite. Response B is stronger than Response A.");
+    expect(screen.getByRole("button", { name: "Complete lesson" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    answerPractice("Response B");
+    expect(screen.getByText("Good evaluation.")).toBeInTheDocument();
+    expect(state.submit.mock.calls.map(call => call[0].data.choice)).toEqual(["a", "b"]);
+  });
+  it("swaps which response is shown as A and rewords the feedback to match", () => {
+    state.lessonData = practiceLesson();
+    state.reverse = true;
+    state.submit.mockReturnValue(new Promise(() => {}));
+    render(<LessonPage />);
+    expect(screen.getByText("AI Response A").parentElement).toHaveTextContent("Second");
+    expect(screen.getByText("AI Response B").parentElement).toHaveTextContent("First");
+    answerPractice("Response B");
+    expect(screen.getByRole("status")).toHaveTextContent("Not quite. Response A is stronger than Response B.");
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    answerPractice("Response A");
+    expect(screen.getByText("Good evaluation.").parentElement).toHaveTextContent("Good evaluation. Response A fits.");
+    expect(state.submit.mock.calls.map(call => call[0].data.choice)).toEqual(["a", "b"]);
   });
   it.each(["ai-essentials", "ai-evaluation-specialist"])("keeps %s practice feedback separate and requires both assessment choices", async track => {
     state.params.track = track;

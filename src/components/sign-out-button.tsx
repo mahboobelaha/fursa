@@ -34,7 +34,7 @@ export function SignOutButton() {
 
   return (
     <div className="flex flex-col items-end gap-2 shrink-0">
-      <Button variant="outline" size="sm" disabled={busy} onClick={signOut}>
+      <Button variant="outline" disabled={busy} onClick={signOut}>
         {busy ? <LoaderCircle className="animate-spin motion-reduce:animate-none" /> : <LogOut />}
         {busy ? "Signing out…" : "Sign out"}
       </Button>

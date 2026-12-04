@@ -57,7 +57,7 @@ function OrganizationPage() {
       await save({ data: parsed.data });
       if (send) await submit();
       await qc.invalidateQueries({ queryKey: organizationQuery.queryKey });
-      toast.success(send ? "Organization submitted to DCF." : "Organization saved.");
+      toast.success(send ? "Organization submitted." : "Organization saved.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not save.");
     } finally {
@@ -136,7 +136,7 @@ function OrganizationPage() {
             </Button>
             <Button type="button" disabled={busy} onClick={() => void act(true)}>
               <Send />
-              Submit to DCF
+              Submit
             </Button>
           </div>
         )}

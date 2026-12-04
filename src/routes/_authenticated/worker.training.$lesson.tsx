@@ -1,3 +1,4 @@
+import { AlertTriangle } from "lucide-react";
 import { useState } from "react";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -100,16 +101,30 @@ function Step({ step, tasks, onDone }: { step: LessonStep; tasks: Task[]; onDone
 }
 
 function Check1({ step, onDone }: { step: Extract<LessonStep, { type: "check" }>; onDone: () => void }) {
-  const [pick, setPick] = useState<number | null>(null);
+  const [wrong, setWrong] = useState<number[]>([]);
+  const [solved, setSolved] = useState(false);
+  const last = wrong[wrong.length - 1];
+  function choose(k: number) {
+    if (k === step.answer) { setSolved(true); onDone(); }
+    else setWrong((w) => (w.includes(k) ? w : [...w, k]));
+  }
   return (
     <div><p className="eyebrow">Try it</p><h2 className="text-xl font-semibold mt-2">{step.question}</h2>
       <div className="mt-4 grid gap-2">
-        {step.options.map((o, k) => (
-          <button key={o} type="button" disabled={pick !== null} onClick={() => { setPick(k); onDone(); }}
-            className={`rounded-md border px-4 py-3 text-left text-sm ${pick === null ? "border-border hover:bg-secondary" : k === step.answer ? "border-primary bg-primary/10" : k === pick ? "border-destructive bg-destructive/10" : "border-border opacity-60"}`}>{o}</button>
-        ))}
+        {step.options.map((o, k) => {
+          const isWrong = wrong.includes(k);
+          const cls = solved && k === step.answer ? "border-primary bg-primary/10 font-medium"
+            : isWrong ? "border-destructive/40 bg-destructive/5 text-muted-foreground line-through opacity-60 cursor-not-allowed"
+            : solved ? "border-border opacity-60" : "border-border hover:bg-secondary";
+          return <button key={o} type="button" disabled={solved || isWrong} aria-pressed={isWrong || (solved && k === step.answer)} onClick={() => choose(k)}
+            className={`rounded-md border px-4 py-3 text-left text-sm ${cls}`}>{o}</button>;
+        })}
       </div>
-      {pick !== null && <p className="mt-4 text-sm"><strong>{pick === step.answer ? "Correct. " : "Not quite. "}</strong>{step.explain}</p>}</div>
+      {solved && <p className="mt-4 text-sm"><strong>Correct. </strong>{step.explain}</p>}
+      {!solved && last !== undefined && (wrong.length >= 2
+        ? <div role="alert" className="mt-4 flex gap-3 rounded-lg border-2 border-destructive bg-destructive/10 p-4 text-sm"><AlertTriangle className="shrink-0 text-destructive" size={20} /><div><p className="font-semibold text-destructive">That's {wrong.length} incorrect answers.</p><p className="mt-1">Re-read the question carefully and think about which rule the AI broke. Pick another answer to continue.</p></div></div>
+        : <p role="status" className="mt-4 text-sm"><strong>Not quite. </strong>That answer isn't right. Try again to continue.</p>)}
+    </div>
   );
 }
 

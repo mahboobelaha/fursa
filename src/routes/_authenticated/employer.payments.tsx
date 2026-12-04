@@ -4,7 +4,7 @@ import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowDown, Check, ChevronDown, Copy, Minimize2, QrCode, ShieldCheck, Zap } from "lucide-react";
+import { Check, ChevronDown, Copy, QrCode, ShieldCheck, X, Zap } from "lucide-react";
 import { employerDashboardQuery } from "@/lib/review-query";
 import { requestWorkerPayment } from "@/lib/review.functions";
 import { PAYMENT_LABEL } from "@/lib/opportunity-requirements";
@@ -213,9 +213,7 @@ function Payments() {
   const [completedPayouts, setCompletedPayouts] = useState<Bolt12Payout[]>(INITIAL_COMPLETED_PAYOUTS);
   const [activePayId, setActivePayId] = useState<string | null>(INITIAL_PENDING_PAYOUTS[0].id);
   const [proofInputs, setProofInputs] = useState<Record<string, string>>({});
-  const [openProofIds, setOpenProofIds] = useState<Record<string, boolean>>({
-    "paid-freshta": true,
-  });
+  const [openProofIds, setOpenProofIds] = useState<Record<string, boolean>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const dbItems = data.items.filter((i) => i.paymentStatus);
@@ -283,7 +281,6 @@ function Payments() {
       return next;
     });
     setCompletedPayouts((prev) => [recorded, ...prev]);
-    setOpenProofIds((prev) => ({ ...prev, [payoutId]: true }));
     if (activePayId === payoutId) {
       const nextAwaiting = nextPending.find((p) => !succeededMap[p.id]);
       setActivePayId(nextAwaiting?.id ?? null);
@@ -351,46 +348,19 @@ function Payments() {
                           <strong className="tabular-nums">{formatBtc(succeeded.amountSats)}</strong> paid to{" "}
                           <strong>{succeeded.worker}</strong> · {succeeded.project}
                         </p>
-                        <p className="text-xs text-muted-foreground font-mono truncate max-w-md">
-                          {succeeded.payerProof.slice(0, 44)}…
-                        </p>
                       </div>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => moveSucceededToCompleted(payout.id)}
-                      aria-label={`Minimize and move ${succeeded.worker}'s payment to completed`}
-                      title="Minimize to completed"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background/70 px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors"
-                      style={{ minHeight: "auto" }}
+                      aria-label={`Clear ${succeeded.worker}'s payment to completed`}
+                      title="Move to completed"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary/70 transition-colors shrink-0"
+                      style={{ minHeight: 0 }}
                     >
-                      <Minimize2 size={13} />
-                      Minimize
+                      <X size={16} />
                     </button>
-                  </div>
-
-                  <div className="mt-4 pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void copyText(`ok-proof-${payout.id}`, succeeded.payerProof, "BOLT 12 payer proof")
-                      }
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
-                      style={{ minHeight: "auto" }}
-                    >
-                      <Copy size={13} />
-                      {copiedId === `ok-proof-${payout.id}` ? "Proof copied" : "Copy BOLT 12 proof"}
-                    </button>
-
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => moveSucceededToCompleted(payout.id)}
-                    >
-                      <ArrowDown size={15} />
-                      Clear to completed
-                    </Button>
                   </div>
                 </article>
               );

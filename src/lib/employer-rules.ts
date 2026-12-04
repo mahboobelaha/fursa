@@ -24,6 +24,26 @@ export const organizationSchema = z.object({
   description: z.string().trim().min(10).max(2000),
   work_types: z.array(z.string().trim().min(1).max(100)).min(1).max(20),
 });
+export const organizationDraftSchema = z.object({
+  organization_name: z.string().trim().max(160).default(""),
+  organization_type: z.string().trim().max(100).default(""),
+  website: z
+    .string()
+    .trim()
+    .max(300)
+    .default("")
+    .refine((v) => !v || !/^javascript:/i.test(v), "Enter a valid website."),
+  contact_person: z.string().trim().max(160).default(""),
+  business_email: z
+    .string()
+    .trim()
+    .max(200)
+    .default("")
+    .refine((v) => !v || z.email().safeParse(v).success, "Enter a valid business email address."),
+  country: z.string().trim().max(100).default(""),
+  description: z.string().trim().max(2000).default(""),
+  work_types: z.array(z.string().trim().min(1).max(100)).max(20).default([]),
+});
 export const projectSchema = z
   .object({
     id: z.uuid().nullable(),

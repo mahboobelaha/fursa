@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
-  organizationSchema,
+  organizationDraftSchema,
   projectSchema,
   assertPublishable,
   type ProjectInput,
@@ -31,7 +31,7 @@ export const getOrganization = createServerFn({ method: "GET" })
   });
 export const saveOrganization = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => organizationSchema.parse(d))
+  .inputValidator((d: unknown) => organizationDraftSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { employerAccess } = await import("./employer-access.server");
     const db = await employerAccess(context);
@@ -60,7 +60,8 @@ export const submitOrganization = createServerFn({ method: "POST" })
       .select("*")
       .eq("employer_id", context.userId)
       .maybeSingle();
-    organizationSchema.parse(org);
+    if (!org) throw new Error("Save your organization profile first.");
+    organizationDraftSchema.parse(org);
     const { error } = await db.rpc("submit_employer_verification", { _employer: context.userId });
     if (error) throw new Error("Could not submit organization verification.");
     return { ok: true };

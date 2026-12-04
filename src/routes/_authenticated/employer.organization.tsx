@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Send, Save } from "lucide-react";
 import { organizationQuery } from "@/lib/employer-query";
 import { saveOrganization, submitOrganization } from "@/lib/employer.functions";
-import { organizationSchema } from "@/lib/employer-rules";
+import { organizationDraftSchema } from "@/lib/employer-rules";
 import { OrganizationStatusBadge } from "@/components/employer/organization-status";
 import { pageHead } from "@/lib/metadata";
 import { Button } from "@/components/ui/button";
@@ -43,14 +43,18 @@ function OrganizationPage() {
     setBusy(true);
     setError("");
     try {
-      const parsed = organizationSchema.parse({
+      const parsed = organizationDraftSchema.safeParse({
         ...form,
         work_types: form.work_types
           .split(",")
           .map((v) => v.trim())
           .filter(Boolean),
       });
-      await save({ data: parsed });
+      if (!parsed.success) {
+        setError(parsed.error.issues[0]?.message ?? "Please check your organization details.");
+        return;
+      }
+      await save({ data: parsed.data });
       if (send) await submit();
       await qc.invalidateQueries({ queryKey: organizationQuery.queryKey });
       toast.success(send ? "Organization submitted to DCF." : "Organization saved.");
@@ -74,6 +78,7 @@ function OrganizationPage() {
         </p>
       )}
       <form
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
           void act(false);
@@ -99,9 +104,8 @@ function OrganizationPage() {
               <Input
                 id={key}
                 className="mt-2"
-                type={key === "business_email" ? "email" : key === "website" ? "url" : "text"}
+                type={key === "business_email" ? "email" : "text"}
                 value={form[key]}
-                required={key !== "website"}
                 onChange={(e) => setForm({ ...form, [key]: e.target.value })}
               />
             </div>
@@ -116,7 +120,6 @@ function OrganizationPage() {
               rows={4}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              required
             />
           </div>
         </fieldset>

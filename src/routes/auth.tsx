@@ -12,6 +12,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { FzMark } from "@/components/fz-site";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { pageHead } from "@/lib/metadata";
@@ -31,6 +32,8 @@ export const Route = createFileRoute("/auth")({
     ),
   component: Auth,
 });
+
+const SHOW_AUTH_PRIVACY_FOOTERS = false;
 
 function Auth() {
   const { mode = "signin", role = "worker" } = Route.useSearch();
@@ -87,171 +90,207 @@ function Auth() {
   return (
     <main className="auth-layout fz-page">
       <aside className="auth-aside">
-        <p className="eyebrow">Your next chapter</p>
-        <h2 className="section-title mt-6 max-w-sm">
-          A world of ability.
-          <br />A future of opportunity.
-        </h2>
-        <p className="section-copy mt-5 max-w-sm">
-          Whether you’re building your professional future or looking for exceptional talent, you’re
-          in the right place.
-        </p>
-        <div className="flex gap-3 mt-14 items-start">
-          <ShieldCheck className="text-primary" size={24} />
-          <div>
-            <h3 className="text-sm font-bold">Private identity. Verified ability.</h3>
-            <p className="section-copy text-xs mt-2">
-              Your potential is public.
-              <br />
-              Your personal information isn’t.
-            </p>
-          </div>
+        <Link
+          to="/"
+          aria-label="Fursa home"
+          className="inline-flex items-center gap-2.5 self-start no-underline"
+        >
+          <FzMark size={24} />
+          <span style={{ fontSize: "26px", fontWeight: 600, letterSpacing: "-0.8px" }}>fursa.</span>
+        </Link>
+
+        <div className="max-w-md my-auto py-8">
+          <h2 className="section-title">
+            A world of ability.
+            <br />A future of opportunity.
+          </h2>
+          <p className="section-copy mt-4">
+            Whether you’re building your professional future or looking for exceptional talent,
+            you’re in the right place.
+          </p>
         </div>
-      </aside>
-      <div className="auth-panel">
-        <p className="eyebrow">Fursa</p>
-        <h1 className="section-title mt-4">
-          {forgot ? "Reset your password." : signup ? "Your first step forward." : "Welcome back."}
-        </h1>
-        <p className="section-copy mt-3">
-          {forgot
-            ? "We’ll send a secure link to your email."
-            : signup
-              ? "Create your account and become part of Fursa."
-              : "Sign in to continue your journey."}
-        </p>
-        {signup && (
-          <div className="grid grid-cols-2 gap-3 mt-7" aria-label="Account type">
-            {(["worker", "employer"] as const).map((r) => (
-              <Button
-                key={r}
-                variant={role === r ? "secondary" : "outline"}
-                className="h-14"
-                onClick={() => {
-                  setSuccess("");
-                  void navigate({ to: "/auth", search: { mode, role: r } });
-                }}
-              >
-                {r === "worker" ? <BriefcaseBusiness /> : <Building2 />}
-                {r === "worker" ? "Worker" : "Organization"}
-              </Button>
-            ))}
-          </div>
-        )}
-        {success ? (
-          <div className="mt-8 border border-border p-6 rounded-md">
-            <CheckCircle2 className="text-primary mb-4" />
-            <p className="section-copy" role="status">
-              {success}
-            </p>
-            <Button className="mt-5" onClick={() => switchMode("signin")}>
-              Return to sign in
-            </Button>
+
+        {SHOW_AUTH_PRIVACY_FOOTERS ? (
+          <div className="flex gap-3 pt-6 border-t border-[#D3DDD5] items-start max-w-md">
+            <ShieldCheck className="text-primary shrink-0 mt-0.5" size={20} strokeWidth={1.8} />
+            <div>
+              <h3 className="text-sm font-medium text-[#101A15]">
+                Private identity. Verified ability.
+              </h3>
+              <p className="section-copy text-xs mt-1">
+                Your potential is public. Your personal information isn’t.
+              </p>
+            </div>
           </div>
         ) : (
-          <form className="mt-7 space-y-5" onSubmit={submit}>
-            {signup && (
+          <div aria-hidden="true" />
+        )}
+      </aside>
+
+      <div className="auth-panel-wrap">
+        <div className="auth-panel">
+          <Link
+            to="/"
+            aria-label="Fursa home"
+            className="auth-mobile-brand items-center gap-2.5 no-underline"
+          >
+            <FzMark size={24} />
+            <span style={{ fontSize: "26px", fontWeight: 600, letterSpacing: "-0.8px" }}>
+              fursa.
+            </span>
+          </Link>
+
+          <h1 className="section-title">
+            {forgot ? "Reset your password." : signup ? "Your first step forward." : "Welcome back."}
+          </h1>
+          <p className="section-copy mt-2.5">
+            {forgot
+              ? "We’ll send a secure link to your email."
+              : signup
+                ? "Create your account and become part of Fursa."
+                : "Sign in to continue your journey."}
+          </p>
+
+          {signup && (
+            <div className="auth-role-group mt-6" role="group" aria-label="Account type">
+              {(["worker", "employer"] as const).map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  className="auth-role-btn"
+                  aria-pressed={role === r}
+                  onClick={() => {
+                    setSuccess("");
+                    void navigate({ to: "/auth", search: { mode, role: r } });
+                  }}
+                >
+                  {r === "worker" ? <BriefcaseBusiness size={16} /> : <Building2 size={16} />}
+                  {r === "worker" ? "Worker" : "Organization"}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {success ? (
+            <div className="mt-7 border border-border bg-white p-6 rounded-xl">
+              <CheckCircle2 className="text-primary mb-3" size={22} />
+              <p className="section-copy" role="status">
+                {success}
+              </p>
+              <Button className="mt-5" onClick={() => switchMode("signin")}>
+                Return to sign in
+              </Button>
+            </div>
+          ) : (
+            <form className="mt-7 space-y-5" onSubmit={submit}>
+              {signup && (
+                <div>
+                  <label className="form-label" htmlFor="display-name">
+                    Display name
+                  </label>
+                  <Input
+                    id="display-name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                    maxLength={80}
+                    autoComplete="nickname"
+                    placeholder="How you’d like to be known"
+                  />
+                </div>
+              )}
               <div>
-                <label className="form-label" htmlFor="display-name">
-                  Display name
+                <label className="form-label" htmlFor="email">
+                  Email address
                 </label>
                 <Input
-                  id="display-name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   required
-                  maxLength={80}
-                  autoComplete="nickname"
-                  placeholder="How you’d like to be known"
+                  autoComplete="email"
+                  placeholder="you@example.com"
                 />
               </div>
-            )}
-            <div>
-              <label className="form-label" htmlFor="email">
-                Email address
-              </label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                autoComplete="email"
-                placeholder="you@example.com"
-              />
-            </div>
-            {!forgot && (
-              <div>
-                <div className="flex justify-between">
-                  <label className="form-label" htmlFor="password">
-                    Password
-                  </label>
-                  {!signup && (
+              {!forgot && (
+                <div>
+                  <div className="flex items-baseline justify-between">
+                    <label className="form-label" htmlFor="password">
+                      Password
+                    </label>
+                    {!signup && (
+                      <Button
+                        type="button"
+                        variant="link"
+                        className="h-auto p-0 text-xs text-muted-foreground hover:text-primary"
+                        onClick={() => switchMode("forgot")}
+                      >
+                        Forgot password?
+                      </Button>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={visible ? "text" : "password"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      minLength={signup ? 8 : 1}
+                      autoComplete={signup ? "new-password" : "current-password"}
+                      className="pr-11"
+                      placeholder={signup ? "At least 8 characters" : "Your password"}
+                    />
                     <Button
                       type="button"
-                      variant="link"
-                      className="h-auto p-0 mb-2 text-xs"
-                      onClick={() => switchMode("forgot")}
+                      variant="ghost"
+                      size="icon"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 h-9 w-9 text-muted-foreground hover:text-foreground"
+                      onClick={() => setVisible(!visible)}
+                      aria-label={visible ? "Hide password" : "Show password"}
                     >
-                      Forgot password?
+                      {visible ? <EyeOff size={17} /> : <Eye size={17} />}
                     </Button>
-                  )}
+                  </div>
                 </div>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    type={visible ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    minLength={signup ? 8 : 1}
-                    autoComplete={signup ? "new-password" : "current-password"}
-                    className="pr-11"
-                    placeholder={signup ? "At least 8 characters" : "Your password"}
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="absolute right-0 top-0"
-                    onClick={() => setVisible(!visible)}
-                    aria-label={visible ? "Hide password" : "Show password"}
-                  >
-                    {visible ? <EyeOff /> : <Eye />}
-                  </Button>
-                </div>
-              </div>
-            )}
-            {error && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            )}
-            <Button className="w-full h-11" type="submit" disabled={busy}>
-              {busy
-                ? "Please wait…"
-                : forgot
-                  ? "Send reset link"
-                  : signup
-                    ? "Create account"
-                    : "Sign in"}
-              <ArrowUpRight />
+              )}
+              {error && (
+                <p role="alert" className="text-sm text-destructive">
+                  {error}
+                </p>
+              )}
+              <Button className="w-full h-11" type="submit" disabled={busy}>
+                {busy
+                  ? "Please wait…"
+                  : forgot
+                    ? "Send reset link"
+                    : signup
+                      ? "Create account"
+                      : "Sign in"}
+                <ArrowUpRight size={17} />
+              </Button>
+            </form>
+          )}
+
+          <p className="text-sm text-muted-foreground text-center mt-6">
+            {signup ? "Already part of Fursa?" : "New to Fursa?"}{" "}
+            <Button
+              variant="link"
+              className="h-auto p-0 text-sm font-medium"
+              onClick={() => switchMode(signup ? "signin" : "signup")}
+            >
+              {signup ? "Sign in" : "Create an account"}
             </Button>
-          </form>
-        )}
-        <p className="text-xs text-muted-foreground text-center mt-7">
-          {signup ? "Already part of Fursa?" : "New to Fursa?"}{" "}
-          <Button
-            variant="link"
-            className="h-auto p-0 text-xs"
-            onClick={() => switchMode(signup ? "signin" : "signup")}
-          >
-            {signup ? "Sign in" : "Create an account"}
-          </Button>
-        </p>
-        <div className="mt-8 pt-6 border-t border-border flex items-center gap-2 justify-center text-xs text-muted-foreground">
-          <ShieldCheck size={14} />
-          <Link to="/about">Your privacy is part of our foundation.</Link>
+          </p>
+          {SHOW_AUTH_PRIVACY_FOOTERS && (
+            <div className="mt-7 pt-5 border-t border-border flex items-center gap-2 justify-center text-xs text-muted-foreground">
+              <ShieldCheck size={14} />
+              <Link to="/about" className="hover:text-foreground transition-colors">
+                Your privacy is part of our foundation.
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </main>

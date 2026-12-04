@@ -337,23 +337,70 @@
   color: color-mix(in oklch, var(--primary-foreground) 77%, transparent);
 }
 .auth-layout {
-  min-height: calc(100vh - 90px);
+  min-height: 100dvh;
   display: grid;
   grid-template-columns: 1fr 1fr;
 }
 .auth-aside {
-  padding: 80px;
-  background: var(--secondary);
+  padding: clamp(36px, 5vw, 64px) clamp(36px, 6vw, 80px);
+  background: var(--fz-sage);
+  border-inline-end: 1px solid var(--fz-line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+}
+.auth-panel-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 24px;
 }
 .auth-panel {
-  width: min(420px, calc(100% - 48px));
-  margin: 65px auto;
+  width: min(410px, 100%);
+  margin: 0 auto;
+}
+.auth-mobile-brand {
+  display: none;
+  margin-bottom: 32px;
+}
+.auth-role-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #EAECE7;
+}
+.auth-role-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #4A5750;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.auth-role-btn:hover {
+  color: var(--fz-ink);
+}
+.auth-role-btn[aria-pressed="true"] {
+  background: #FFFFFF;
+  color: var(--fz-ink);
+  border-color: #D9DDD6;
 }
 .form-label {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
+  color: #26342D;
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 .mobile-nav {
   display: none;
@@ -439,13 +486,18 @@
     display: none;
   }
   .auth-layout {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
   .auth-aside {
     display: none;
   }
-  .auth-panel {
-    margin-top: 40px;
+  .auth-mobile-brand {
+    display: inline-flex;
+  }
+  .auth-panel-wrap {
+    padding: 32px 20px 44px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

@@ -133,14 +133,18 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  // The homepage renders its own navigation inside the hero.
-  const isHome = useRouterState({ select: (s) => s.location.pathname === "/" || /^\/(worker|employer|admin|dashboard|onboarding)(\/|$)/.test(s.location.pathname) });
+  // The homepage, auth, and authenticated workspaces render their own navigation/layout.
+  const hideHeader = useRouterState({
+    select: (s) =>
+      s.location.pathname === "/" ||
+      /^\/(auth|worker|employer|admin|dashboard|onboarding)(\/|$)/.test(s.location.pathname),
+  });
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <AuthProvider>
-        {!isHome && <SiteHeader />}
+        {!hideHeader && <SiteHeader />}
         <Outlet />
         <Toaster />
       </AuthProvider>

@@ -1,4 +1,4 @@
-import { Link, useRouterState } from '@tanstack/react-router';
+import { Link, useRouter, useRouterState } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Bell, ChevronDown, HelpCircle, ShieldCheck, X } from 'lucide-react';
@@ -30,6 +30,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   }, []);
   function chooseLanguage(value: DashboardLanguage) { setLanguage(value); try { localStorage.setItem('fursa-language', value); } catch { /* Keep the session preference. */ } }
   const menu = account.role === 'worker' ? workerMenu : account.role === 'employer' ? employerMenu : adminMenu;
+  // Load every sidebar section in the background, so the first click on each one is already there.
+  const router = useRouter();
+  useEffect(() => { for (const item of menu) void router.preloadRoute({ to: item.to }).catch(() => undefined); }, [router, menu]);
   const firstName = account.displayName?.trim().split(/\s+/)[0] || 'Account';
   const profileTo = account.role === 'worker' ? '/worker/profile' : account.role === 'employer' ? '/employer/organization' : '/dashboard';
   const group = account.role === 'worker' ? workerMenu.find(item => menuIsActive(path, item.matches))?.label : null;

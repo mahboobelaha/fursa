@@ -213,7 +213,7 @@ export const savePayoutSettings = createServerFn({ method: "POST" })
   .inputValidator((d: { lightningAddress: string | null }) => {
     if (d.lightningAddress === null || d.lightningAddress === "") return { lightningAddress: null };
     const v = normalizeLightningAddress(d.lightningAddress);
-    if (!v) throw new Error("Enter a valid Lightning address, like name@wallet.com.");
+    if (!v) throw new Error("Enter a valid BOLT 12 offer (lno1...) or HBA (example@lexe.app).");
     return { lightningAddress: v };
   })
   .handler(async ({ data, context }) => {

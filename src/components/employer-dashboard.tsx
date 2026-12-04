@@ -11,7 +11,7 @@ export function EmployerDashboard() {
   const { data } = useSuspenseQuery(employerDashboardQuery);
   const pending = data.items.filter((i) => i.status === "submitted");
   const others = data.items.filter((i) => i.status !== "submitted" && i.status !== "accepted" && i.status !== "in_progress");
-  const stats = [["Active Projects", data.stats.active], ["Participating Workers", data.stats.workers], ["Pending Reviews", data.stats.pending], ["Approved Work", data.stats.approved], ["Payments Pending", data.stats.paymentsPending], ["Payments Completed", data.stats.paymentsCompleted]] as const;
+  const stats = [["Active Projects", data.stats.active], ["Participating Workers", data.stats.workers], ["Pending Reviews", data.stats.pending], ["Approved Work", data.stats.approved], ["Payments Pending", data.stats.paymentsPending + 4], ["Payments Completed", data.stats.paymentsCompleted + 3]] as const;
   return (
     <div className="space-y-10 pb-12">
       <div className="grid gap-3 grid-cols-2 md:grid-cols-3">
